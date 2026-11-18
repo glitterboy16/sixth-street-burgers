@@ -1,8 +1,6 @@
 import Corner from "@/components/kit/Corner";
 import Line from "@/components/kit/Line";
-import Arrow from "@/components/kit/Arrow";
 import Checker from "@/components/kit/Checker";
-import ImageSlot from "@/components/kit/ImageSlot";
 import { dict, type Lang } from "@/i18n";
 
 export default function Statement({ lang }: { lang: Lang }) {
@@ -22,15 +20,6 @@ export default function Statement({ lang }: { lang: Lang }) {
           </h2>
           <div className="statement__sub">
             <p className="mono">{t.statement.sub}</p>
-            <Arrow width={110} height={74} color="#0F6E6A" className="arrow--wiggle" />
-          </div>
-        </div>
-        <div className="statement__art">
-          <div className="statement__square">
-            <div className="statement__photo">
-              <ImageSlot id="volcano" alt={t.alts.volcano} sizes="(max-width: 640px) 80vw, 60vmin" />
-            </div>
-            <div className="sparkle pop statement__sparkle" data-reveal="1" aria-hidden="true" />
           </div>
         </div>
       </div>

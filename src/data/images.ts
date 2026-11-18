@@ -11,7 +11,6 @@ export type SlotId =
   | "double-trouble"
   | "chicken-burger"
   | "volcano"
-  | "que-lleva"
   | "patatas";
 
 export type SlotImage = {
@@ -30,7 +29,6 @@ export const slots: Record<SlotId, SlotImage | null> = {
   "chicken-burger": { src: "/images/carta/chicken-burger-v4.webp", alt: "Chicken Burger", width: 2600, height: 1863, cutout: "contact" },
   volcano: { src: "/images/carta/volcano-v4.webp", alt: "Hamburguesa con cascada de cheddar fundido", width: 2600, height: 2444, cutout: "float" },
   // la Smash abierta por capas: las mismas capas del hero en su posición abierta (renders/capas/), recortada
-  "que-lleva": { src: "/images/carta/smash-abierta-v2.webp", alt: "La Smash Burger abierta por capas", width: 1600, height: 3018, cutout: "float" },
   // foto con su fondo (no recortada)
   patatas: { src: "/images/carta/patatas-v2.webp", alt: "Patatas fritas con salsa y queso rallado", width: 1086, height: 1086 },
 };
@@ -42,6 +40,5 @@ export const placeholders: Record<SlotId, string> = {
   "double-trouble": "Double Trouble",
   "chicken-burger": "Chicken Burger",
   volcano: "Hamburguesa con cascada de cheddar",
-  "que-lleva": "Smash Burger abierta",
   patatas: "Patatas",
 };

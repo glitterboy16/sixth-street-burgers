@@ -407,37 +407,15 @@
   max-width: 30ch;
   color: var(--paper-muted);
 }
-.statement__art {
-  flex: 1 1 320px;
-  display: flex;
-  justify-content: center;
-  position: relative;
-}
-/* sin estrella detrás (Angel, 2026-10-28): la foto de la mano va sola y más grande */
-.statement__square {
-  position: relative;
-  width: min(100%, 84vmin);
-  aspect-ratio: 1;
-}
-.statement__photo {
-  position: absolute;
-  inset: -4%;
-}
-.statement__sparkle {
-  right: -2%;
-  top: 4%;
-  width: 30px;
-  height: 30px;
-  background: var(--cheese);
-  --from: scale(0.4);
-  --to: none;
-  --delay: 0.3s;
-}
 .statement .checker {
   position: absolute;
   left: 0;
   bottom: 0;
   width: min(60%, 560px);
+}
+/* sin la foto (Angel, 2026-11-17) la sección acaba debajo del texto y el ajedrez sube hasta ahí */
+.statement.sec--checker {
+  padding-bottom: clamp(64px, 9vh, 96px);
 }
 
 /* ===== 04 Bienvenido al club (antes "Elige la tuya") ===== */
@@ -636,9 +614,11 @@
   width: min(100%, 76vmin);
   aspect-ratio: 1;
 }
+/* la foto sale un poco del cuadro (antes inset 3%): las hamburguesas dejaban mucho aire a los lados (Angel,
+   2026-11-17). El recorte tiene márgenes transparentes, así que no llega al texto */
 .product__photo {
   position: absolute;
-  inset: 3%;
+  inset: -5%;
   will-change: transform;
 }
 .product__menu {
@@ -677,106 +657,55 @@
     transform: none !important;
   }
   .product__square {
-    width: min(100%, 86vmin);
+    width: 100%;
+  }
+  .product__photo {
+    inset: -3%;
   }
 }
 
-/* ===== 05 ¿Qué lleva? ===== */
-.inside__grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: clamp(24px, 4vw, 64px);
+/* Cinta de ajedrez entre una hamburguesa y la siguiente, y de cierre en la última, como la de las secciones: solo
+   los cuadritos rojos sobre el fondo del panel; en el panel rojo, blancos (papel) para que se vean. En móvil va
+   arriba de cada panel; en ordenador, donde los paneles pasan de lado, es una costura vertical a su izquierda. El
+   último panel cierra igual, en el lado donde vendría la siguiente hamburguesa (abajo en móvil, a la derecha en
+   ordenador). */
+.product {
+  --cinta: var(--red);
 }
-.inside__copy {
-  flex: 1 1 260px;
-  min-width: 0;
+.product--3 {
+  --cinta: var(--paper);
 }
-.inside h2 {
-  font-size: clamp(56px, 9vw, 130px);
-}
-.inside__copy p {
-  margin-top: 24px;
-  max-width: 30ch;
-  color: var(--muted);
-}
-.inside__art {
-  flex: 1 1 380px;
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-}
-.inside__img {
-  position: relative;
-  flex: none;
-  width: min(54%, 50vmin);
-  aspect-ratio: 1600 / 3018; /* proporción de la Smash abierta (smash-abierta-v2.webp) */
-}
-/* una imagen por tema: la del otro tema no se muestra */
-:root[data-theme="dark"] .inside__still--light,
-:root[data-theme="light"] .inside__still--dark {
-  display: none;
-}
-.inside__img .sparkle {
-  left: -6%;
-  top: 40%;
-  width: 22px;
-  height: 22px;
-  background: var(--teal);
-}
-.inside__list {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  padding: 6% 0;
-}
-.inside__item {
-  display: flex;
-  align-items: center;
-  --from: translateX(-14px);
-  --to: none;
-  --dur: 0.5s;
-  --ease: ease-out;
-  --op-dur: 0.4s;
-}
-.inside__item .callout__line {
-  width: clamp(20px, 4vw, 64px);
-}
-.inside__item .callout__text {
-  padding-left: 12px;
-  max-width: none;
-  line-height: 1.5;
-}
-.inside__item strong {
-  display: block;
-  font-weight: 500;
-}
-.inside__item em {
-  font-style: normal;
-  color: var(--muted);
-}
-.inside .checker {
+.product + .product::before,
+.product:last-child::after {
+  content: "";
   position: absolute;
-  left: var(--gutter);
-  bottom: 0;
-  width: min(50%, 480px);
+  z-index: 2;
+  height: 16px;
+  background: conic-gradient(var(--cinta) 0 25%, transparent 0 50%, var(--cinta) 0 75%, transparent 0) 0 0 / 16px 16px;
+  pointer-events: none;
 }
-@media (max-width: 639px) {
-  /* en móvil no caben seis etiquetas a la altura de la imagen: imagen arriba, lista debajo */
-  .inside__art {
-    flex-direction: column;
-    align-items: center;
+.product + .product::before {
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.product:last-child::after {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+@media (min-width: 640px) {
+  .product + .product::before {
+    right: auto;
+    bottom: 0;
+    width: 16px;
+    height: auto;
   }
-  .inside__img {
-    width: min(100%, 60vmin);
-  }
-  .inside__list {
-    width: 100%;
-    gap: 14px;
-    padding: 28px 0 0;
-    justify-content: flex-start;
+  .product:last-child::after {
+    top: 0;
+    left: auto;
+    width: 16px;
+    height: auto;
   }
 }
 
@@ -806,6 +735,22 @@
 }
 .bigtype__sub p {
   color: var(--paper-muted);
+}
+/* de noche el fondo pasa a negro (como las secciones con tema) y la barra de diner es neón sobre negro; el teal del
+   titular se aclara (el de marca no llega a 3:1 sobre negro) y el texto pequeño pasa al gris de noche */
+.bigtype {
+  transition: background-color 0.35s, color 0.35s;
+}
+:root:not([data-theme="light"]) .bigtype {
+  background: var(--bg);
+  color: var(--fg);
+  --corner: var(--muted);
+}
+:root:not([data-theme="light"]) .bigtype h2 {
+  color: var(--link);
+}
+:root:not([data-theme="light"]) .bigtype__sub p {
+  color: var(--muted);
 }
 
 /* ===== 07 Patatas ===== */

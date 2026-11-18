@@ -60,19 +60,6 @@ const it: Dict = {
       "chicken-burger": "Filetto di pollo croccante, lattuga, pomodoro, cheddar e maionese fatta in casa.",
     },
   },
-  inside: {
-    corner: "Niente da nascondere",
-    lines: ["COSA", "C'È DENTRO?"],
-    sub: "Lo Smash Burger, strato per strato.",
-    ingredients: [
-      ["Brioche al burro", "Tostato sulla piastra"],
-      ["Cipolla", "Alla piastra, con salsa burger della casa"],
-      ["Doppio smash", "Due hamburger di manzo schiacciati sulla piastra"],
-      ["Doppio cheddar", "Fuso sulla carne"],
-      ["Bacon", "Croccante"],
-      ["Salsa burger", "Ricetta della casa"],
-    ],
-  },
   bigtype: {
     corner: "Cucina a vista",
     lines: ["FATTA", "PER DAVVERO."],
@@ -144,7 +131,6 @@ const it: Dict = {
     "double-trouble": "Double Trouble: due hamburger, cheddar, bacon, cetriolini e un anello di cipolla",
     "chicken-burger": "Chicken Burger: pollo croccante con cheddar, lattuga e pomodoro nel pane brioche",
     "volcano": "Hamburger con una cascata di cheddar fuso e bacon",
-    "que-lleva": "Lo Smash Burger aperto a strati: pane brioche, cipolla con salsa, doppio smash con cheddar, bacon e pane con salsa",
     "patatas": "Patatine fritte con salsa e formaggio grattugiato",
   },
   menu: {

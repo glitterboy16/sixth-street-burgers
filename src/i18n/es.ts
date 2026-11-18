@@ -61,19 +61,6 @@ const es = {
       "chicken-burger": "Filete de pollo crujiente, lechuga, tomate, cheddar y mayonesa casera.",
     },
   },
-  inside: {
-    corner: "Nada que esconder",
-    lines: ["¿QUÉ", "LLEVA?"],
-    sub: "La Smash Burger, capa a capa.",
-    ingredients: [
-      ["Brioche de mantequilla", "Tostado en la plancha"],
-      ["Cebolla", "A la plancha, con salsa burger casera"],
-      ["Doble smash", "Dos carnes de ternera aplastadas en la plancha"],
-      ["Doble cheddar", "Fundido sobre la carne"],
-      ["Bacon", "Crujiente"],
-      ["Salsa burger", "Receta de la casa"],
-    ],
-  },
   bigtype: {
     corner: "Cocina abierta",
     lines: ["HECHA", "DE VERDAD."],
@@ -145,7 +132,6 @@ const es = {
     "double-trouble": "Double Trouble: dos carnes, cheddar, bacon, pepinillos y un aro de cebolla",
     "chicken-burger": "Chicken Burger: pollo crujiente con cheddar, lechuga y tomate en pan brioche",
     "volcano": "Hamburguesa con una cascada de cheddar fundido y bacon",
-    "que-lleva": "La Smash Burger abierta por capas: pan brioche, cebolla con salsa, doble smash con cheddar, bacon y pan con salsa",
     "patatas": "Patatas fritas con salsa y queso rallado",
   },
   menu: {

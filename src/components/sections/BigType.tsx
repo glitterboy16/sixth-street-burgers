@@ -1,6 +1,7 @@
 import Corner from "@/components/kit/Corner";
 import Line from "@/components/kit/Line";
 import Arrow from "@/components/kit/Arrow";
+import NeonArt from "@/components/kit/NeonArt";
 import { dict, type Lang } from "@/i18n";
 
 export default function BigType({ lang }: { lang: Lang }) {
@@ -15,6 +16,7 @@ export default function BigType({ lang }: { lang: Lang }) {
       <div className="bigtype__sub">
         <Arrow width={96} height={64} color="#FF2E3B" style={{ transform: "scaleX(-1)" }} />
         <p className="mono">{t.bigtype.sub}</p>
+        <NeonArt id="barra-diner" flicker className="bigtype__neon" />
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Corner from "@/components/kit/Corner";
 import Line from "@/components/kit/Line";
+import NeonArt from "@/components/kit/NeonArt";
 import { dict, type Lang } from "@/i18n";
 
 export default function Venue({ lang }: { lang: Lang }) {
@@ -17,6 +18,7 @@ export default function Venue({ lang }: { lang: Lang }) {
               {t.venue.lines[2]}
             </Line>
           </h2>
+          <NeonArt id="franja-nocturna" className="venue__neon" />
         </div>
         <div className="venue__art">
           <div className="venue__frame">

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g data-tube="cheese">
+<path d="M75 97L65 53.5L79.5 50.5L91.5 102"/>
+<path d="M156 72L161.5 46.5L176 49.5L167 92"/>
+<path d="M99.5 114.5L92 24.5L107 23.5L109 50.5"/>
+<path d="M136 51L137.5 33.5L152.5 34.5L145.5 113.5"/>
+<path d="M49.5 93L44 81L58 75L70 103"/>
+<path d="M170.5 103L183 71L197 77L190.5 93"/>
+<path d="M114 116.5L115 58L130 58L129 116.5"/>
+</g>
+<g data-tube="red"><path d="M54 100Q120 148 186 100L165 207Q164 212 159 212L81 212Q76 212 75 207Z"/></g>
+<g data-tube="cream"><path d="M120 157L124.5 169.5L138 170L127.5 178.5L131 191.5L120 184L109 191.5L112.5 178.5L102 170L115.5 169.5Z"/></g>
+</svg>

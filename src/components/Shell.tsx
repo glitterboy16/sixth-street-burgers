@@ -5,6 +5,7 @@ import { dict, LANGS, STORAGE_KEY, type Lang } from "@/i18n";
 import { LangProvider } from "@/i18n/LangContext";
 import "@/app/globals.css";
 import "@/app/sections.css";
+import "@/app/neon-art.css";
 
 export const viewport: Viewport = {
   themeColor: [
