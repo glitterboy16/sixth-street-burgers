@@ -413,16 +413,16 @@ svg {
 }
 .plate__b::after {
   text-shadow: 0 0 8px rgba(255, 138, 30, 0.8);
-  animation: neon-light 9s steps(1) infinite;
+  animation: neon-light-c 9s linear infinite;
 }
 /* al pasar a modo oscuro el letrero se enciende: SIXTH STREET prende enseguida y BURGER CLUB chisporrotea más */
 .plate.is-igniting .plate__a::after {
-  animation: neon-ignite 0.5s steps(1) backwards;
+  animation: neon-ignite-c 0.5s linear backwards;
 }
 .plate.is-igniting .plate__b::after {
   animation:
-    neon-light 9s steps(1) infinite,
-    neon-ignite 0.8s steps(1) backwards;
+    neon-light-c 9s linear infinite,
+    neon-ignite-c 0.8s linear backwards;
 }
 @media (min-width: 900px) {
   .plate {
@@ -735,6 +735,13 @@ svg {
 }
 /* La luz de un tubo de neón que falla: se va (queda a la vista el tubo apagado), intenta prender un par de veces y
    se queda fija; más tarde, un fallo corto. Solo se anima la opacidad de la capa de luz, nunca las letras. */
+/* Fuera de pantalla (Reveals.tsx marca la sección con data-off), las animaciones se paran y siguen donde estaban al
+   volver: rótulos que parpadean, marquesinas, la pared del pie, el pin del mapa… No se ve y ahorra trabajo. */
+[data-off] *,
+[data-off] *::before,
+[data-off] *::after {
+  animation-play-state: paused !important;
+}
 @keyframes neon-light {
   0%,
   40% {
@@ -788,6 +795,81 @@ svg {
     opacity: 1;
   }
   68% {
+    opacity: 0.5;
+  }
+  76%,
+  100% {
+    opacity: 1;
+  }
+}
+/* Los mismos valores que neon-light / neon-ignite con steps(1), en mesetas con rampas de menos de 1 ms: con timing
+   lineal Safari los anima en el compositor (steps() nunca), y el letrero de la nav está siempre a la vista. Solo
+   para HTML; los SVG (rombo, ilustraciones) siguen con steps(1). */
+@keyframes neon-light-c {
+  0%,
+  40.39% {
+    opacity: 1;
+  }
+  40.4%,
+  42.99% {
+    opacity: 0.12;
+  }
+  43%,
+  43.39% {
+    opacity: 0.6;
+  }
+  43.4%,
+  44.19% {
+    opacity: 0.08;
+  }
+  44.2%,
+  44.59% {
+    opacity: 0.9;
+  }
+  44.6%,
+  45.09% {
+    opacity: 0.3;
+  }
+  45.1%,
+  78.29% {
+    opacity: 1;
+  }
+  78.3%,
+  78.79% {
+    opacity: 0.2;
+  }
+  78.8%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes neon-ignite-c {
+  0%,
+  13.9% {
+    opacity: 0;
+  }
+  14%,
+  19.9% {
+    opacity: 0.75;
+  }
+  20%,
+  37.9% {
+    opacity: 0.04;
+  }
+  38%,
+  45.9% {
+    opacity: 0.9;
+  }
+  46%,
+  59.9% {
+    opacity: 0.2;
+  }
+  60%,
+  67.9% {
+    opacity: 1;
+  }
+  68%,
+  75.9% {
     opacity: 0.5;
   }
   76%,

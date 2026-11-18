@@ -46,6 +46,19 @@ export default function Reveals() {
     return () => io.disconnect();
   }, []);
 
+  // Animaciones infinitas (rótulos de neón, marquesinas, pared del pie, pin del mapa): en pausa mientras su sección
+  // está a más de media pantalla (data-off + globals.css). Siguen donde estaban al volver, así que no se nota.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-off", !e.isIntersecting);
+      },
+      { rootMargin: "50% 0px" },
+    );
+    document.querySelectorAll("main > section, footer").forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
   // Safari solo empieza a cargar las fotos loading="lazy" una pantalla antes de que lleguen, y en iPhone aparecían
   // tarde. Cuando se levanta la cortina (para no competir con el primer fotograma), cada foto empieza a cargarse
   // dos pantallas y media antes. Las que están ocultas (display: none) nunca intersecan y no se piden.

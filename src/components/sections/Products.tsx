@@ -42,7 +42,18 @@ export default function Products() {
         if (ph) ph.style.transform = rm ? "" : `translateY(${-40 * d}px)`;
       }
     };
-    return onScroll(update);
+    // en móvil (paneles apilados) no hace falta escuchar el scroll
+    let off = () => {};
+    const sync = () => {
+      off();
+      off = pinned.matches ? onScroll(update) : () => {};
+    };
+    sync();
+    pinned.addEventListener("change", sync);
+    return () => {
+      off();
+      pinned.removeEventListener("change", sync);
+    };
   }, [N]);
 
   return (

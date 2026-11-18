@@ -11,10 +11,11 @@ import Corner from "@/components/kit/Corner";
 import TodayHours from "@/components/kit/TodayHours";
 
 // Mapa de Mapbox justo antes del pie: parte del estilo dark-v11 / light-v11 y, en cuanto carga, repinta cada
-// capa (fondo, suelo, agua, edificios, calles, rótulos) con la paleta de la web del tema activo. Se descarga
-// solo cuando la sección se acerca al viewport (mapbox-gl pesa ~450 KB gz). El pin y el botón abren Apple
-// Maps en iPhone/iPad/Mac y Google Maps en el resto. Sin token (MAPBOX_TOKEN) o si el estilo no carga, queda
-// la tarjeta con la dirección sobre un panel liso: la sección nunca se ve rota.
+// capa (fondo, suelo, agua, edificios, calles, rótulos) con la paleta de la web del tema activo. Carga en dos
+// fases para no cortar el scroll en móvil: a ~1800 px se descarga mapbox-gl (~520 KB br) en un hueco libre del
+// hilo principal; a 600 px se crea el mapa, y la intro espera a que se vea al menos un 35 %. El pin y el botón
+// abren Apple Maps en iPhone/iPad/Mac y Google Maps en el resto. Sin token (MAPBOX_TOKEN) o si el estilo no
+// carga, queda la tarjeta con la dirección sobre un panel liso: la sección nunca se ve rota.
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 const google = ({ geo: { lat, lng } }: Local) => `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
@@ -160,6 +161,26 @@ const PIN_SVG =
   '<circle cx="24" cy="23" r="8" fill="#fff1bf"/></svg>';
 const PIN_HTML = '<span class="mapsec__pin-body"><span class="mapsec__pulse"></span>' + PIN_SVG + "</span>";
 
+// mapbox-gl se pide una sola vez por página: la fase de descarga y la de creación comparten esta promesa. Si la
+// descarga falla se olvida, para que el siguiente intento la repita.
+const importMapbox = () => import("mapbox-gl");
+let mapboxLib: ReturnType<typeof importMapbox> | null = null;
+const loadMapbox = () =>
+  (mapboxLib ??= importMapbox().catch((err: unknown) => {
+    mapboxLib = null;
+    throw err;
+  }));
+
+/** requestIdleCallback con respaldo a setTimeout (Safari no lo tiene). Devuelve la función para cancelarlo. */
+const whenIdle = (cb: () => void) => {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(cb, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(cb, 300);
+  return () => clearTimeout(id);
+};
+
 export default function MapSection() {
   const { lang, t } = useLang();
   const { local } = useDatos();
@@ -181,16 +202,51 @@ export default function MapSection() {
     if (!sec || !el || !TOKEN) return;
     let map: MapboxMap | null = null;
     let off = () => {};
+    let cancelIdle = () => {};
     let disposed = false;
+    const rm = prefersReducedMotion();
 
+    // la intro solo arranca con el mapa cargado y al menos un 35 % a la vista: si carga por debajo del pliegue,
+    // espera a que el usuario llegue en vez de gastarse fuera de pantalla
+    let loaded = false,
+      visible = false;
+    const view = new IntersectionObserver(
+      (entries) => {
+        const e = entries[entries.length - 1];
+        // 0.34 y no 0.35: margen para el redondeo del ratio que da el navegador al cruzar el umbral
+        visible = !!e && e.intersectionRatio >= 0.34;
+        intro();
+      },
+      { threshold: 0.35 },
+    );
+    function intro() {
+      if (!map || !loaded || !visible) return;
+      view.disconnect();
+      // entra desde lejos y se posa sobre el local (solo si el usuario no pide menos movimiento)
+      if (!rm) map.easeTo({ zoom: 15.3, duration: 2400, easing: (t) => 1 - Math.pow(1 - t, 3) });
+    }
+
+    // fase 1 (~1800 px antes): solo la descarga de mapbox-gl, cuando el hilo principal tenga un hueco libre
+    const warm = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        warm.disconnect();
+        cancelIdle = whenIdle(() => void loadMapbox().catch(() => {}));
+      },
+      { rootMargin: "1800px 0px" },
+    );
+
+    // fase 2 (600 px antes): crea el mapa con la librería ya descargada (o la pide ya si se llegó de golpe)
     const io = new IntersectionObserver(
       async (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        const mapboxgl = (await import("mapbox-gl")).default;
-        if (disposed) return;
+        warm.disconnect();
+        cancelIdle();
+        const mod = await loadMapbox().catch(() => null);
+        if (disposed || !mod) return;
+        const mapboxgl = mod.default;
         mapboxgl.accessToken = TOKEN;
-        const rm = prefersReducedMotion();
         map = new mapboxgl.Map({
           container: el,
           style: STYLE[theme()],
@@ -206,6 +262,10 @@ export default function MapSection() {
           logoPosition: "bottom-left", // decisión de Angel (2026-11-05): la marca y la atribución quedan debajo de la tarjeta
           language: lang,
           locale: { ...t.map.locale },
+          // sin métricas de rendimiento hacia Mapbox ni Resource Timing en los workers. mapbox-gl 3 no tiene opción
+          // pixelRatio (es de MapLibre): el lienzo sigue a window.devicePixelRatio
+          performanceMetricsCollection: false,
+          collectResourceTiming: false,
         });
         map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-left");
         map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
@@ -214,8 +274,8 @@ export default function MapSection() {
         });
         map.once("load", () => {
           setState("ready");
-          // entra desde lejos y se posa sobre el local (solo si el usuario no pide menos movimiento)
-          if (!rm) map?.easeTo({ zoom: 15.3, duration: 2400, easing: (t) => 1 - Math.pow(1 - t, 3) });
+          loaded = true;
+          intro();
         });
         map.on("error", (e) => {
           const status = (e.error as { status?: number } | undefined)?.status;
@@ -237,12 +297,19 @@ export default function MapSection() {
       },
       { rootMargin: "600px 0px" },
     );
+    warm.observe(sec);
     io.observe(sec);
+    view.observe(el);
     return () => {
       disposed = true;
+      cancelIdle();
+      warm.disconnect();
       io.disconnect();
+      view.disconnect();
       off();
       map?.remove();
+      map = null;
+      if (process.env.NODE_ENV !== "production") delete (window as unknown as { __ssbMap?: MapboxMap }).__ssbMap;
     };
   }, [lang, t, local, lng, lat]);
 

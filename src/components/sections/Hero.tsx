@@ -235,7 +235,6 @@ export default function Hero() {
               pk.frames[i] = f;
               pk.resident++;
               evict(pk);
-              drawn = -1;
               draw();
             }
             decodeMore(pk);
@@ -266,7 +265,6 @@ export default function Hero() {
           im.decode().then(() => {
             if (!disposed && pk === pack) {
               pk.frames[0] = im;
-              drawn = -1;
               draw();
             }
             done();
