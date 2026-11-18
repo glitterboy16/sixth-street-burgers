@@ -8,6 +8,7 @@ import { AdminRoot } from "@/components/admin/AdminRoot";
 import { getDatos } from "@/lib/datos";
 import "@/app/globals.css";
 import "@/app/sections.css";
+import "@/app/neon-art.css";
 
 export const viewport: Viewport = {
   themeColor: [

@@ -60,19 +60,6 @@ const fr: Dict = {
       "chicken-burger": "Filet de poulet croustillant, salade, tomate, cheddar et mayonnaise maison.",
     },
   },
-  inside: {
-    corner: "Rien à cacher",
-    lines: ["IL Y A", "QUOI DEDANS ?"],
-    sub: "Le Smash Burger, couche par couche.",
-    ingredients: [
-      ["Brioche au beurre", "Toastée à la plancha"],
-      ["Oignons", "Grillés, avec la sauce burger maison"],
-      ["Double smash", "Deux steaks de bœuf écrasés à la plancha"],
-      ["Double cheddar", "Fondu sur la viande"],
-      ["Bacon", "Croustillant"],
-      ["Sauce burger", "Recette maison"],
-    ],
-  },
   bigtype: {
     corner: "Cuisine ouverte",
     lines: ["FAIT", "POUR DE VRAI."],
@@ -145,7 +132,6 @@ const fr: Dict = {
     "double-trouble": "Double Trouble : deux steaks, cheddar, bacon, cornichons et un onion ring",
     "chicken-burger": "Chicken Burger : poulet croustillant avec cheddar, salade et tomate dans un pain brioché",
     "volcano": "Burger nappé d'une cascade de cheddar fondu et de bacon",
-    "que-lleva": "Le Smash Burger ouvert par couches : pain brioché, oignons à la sauce, double smash au cheddar, bacon et pain à la sauce",
     "patatas": "Frites avec sauce et fromage râpé",
   },
   menu: {

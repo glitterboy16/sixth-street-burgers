@@ -1,0 +1,235 @@
+/* ===== Ilustraciones de línea: trazo de día, neón de noche (kit/NeonArt.tsx) =====
+   Como el rombo WELCOME: de noche, tubo apagado (#3a2c22) debajo y la luz encima, que es lo único que se anima
+   (neon-ignite al aparecer o al pasar a modo oscuro; neon-light en las que fallan). De día, una tinta mate con el
+   borde algo roto, que se dibuja al aparecer. Son decoración: siempre en su propio hueco, nunca encima de texto. */
+.na {
+  --na-ink: currentColor;
+  --na-a: var(--red-text);
+  --na-b: var(--teal);
+  --na-tube: #3a2c22;
+  --from: none;
+  --op-dur: 0.01s;
+  display: block;
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+.na svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--na-ratio);
+  overflow: visible;
+}
+
+/* colores de día: tinta del texto de la sección; en papel y queso con acentos rojo y teal, en teal y rojo una
+   sola tinta, como el sello del rombo */
+.na__ink {
+  color: var(--na-ink);
+}
+.na__ink .t-red,
+.na__ink .t-pink {
+  color: var(--na-a);
+}
+.na__ink .t-teal {
+  color: var(--na-b);
+}
+.na--teal,
+.na--red {
+  --na-a: currentColor;
+  --na-b: currentColor;
+  --na-tube: rgba(11, 10, 9, 0.34);
+}
+
+/* colores de noche: el gas de cada tubo */
+.na__tube {
+  color: var(--na-tube);
+}
+.na__lit {
+  color: #fff1bf;
+}
+.na__lit .t-red {
+  color: #ff2e3b;
+}
+.na__lit .t-amber {
+  color: #ff8a1e;
+}
+.na__lit .t-teal {
+  color: #3bd6cf;
+}
+.na__lit .t-pink {
+  color: #ff4fa3;
+}
+.na__lit .t-cheese {
+  color: #ffc224;
+}
+/* sobre rojo el tubo rojo desaparecería y sobre teal el teal: pasan a queso y crema */
+.na--red .na__lit .t-red,
+.na--red .na__lit .t-pink {
+  color: #ffc224;
+}
+.na--teal .na__lit .t-teal {
+  color: #fff1bf;
+}
+.na__core {
+  color: #fff;
+  opacity: 0.5;
+}
+
+/* día / noche */
+.na__ink {
+  display: none;
+}
+:root[data-theme="light"] .na__ink {
+  display: inline;
+}
+:root[data-theme="light"] .na__night {
+  display: none;
+}
+
+/* sobre papel o queso (fondos fijos, sin negro detrás) los tubos conservan sus colores (crema, teal, rojo, ámbar);
+   para que el crema y el queso se lean sobre claro, el tubo apagado de debajo es más ancho y oscuro y hace de
+   contorno fino de cada tubo, sin fondo */
+.na--light {
+  --na-tube: rgba(26, 20, 16, 0.82);
+}
+.na--light .na__tube {
+  stroke-width: 9.5px;
+}
+
+/* encendido al aparecer y al pasar a modo oscuro (al volver a verse, la animación arranca de nuevo) */
+.na[data-shown] .na__light {
+  animation: neon-ignite 0.8s steps(1) var(--na-d, 0.15s) backwards;
+}
+.na--flicker[data-shown] .na__light {
+  animation:
+    neon-light 9s steps(1) calc(var(--na-d, 0.15s) + 1.5s) infinite,
+    neon-ignite 0.8s steps(1) var(--na-d, 0.15s) backwards;
+}
+/* de día el trazo se dibuja (también al pasar a modo claro) */
+:root[data-theme="light"] .na[data-shown] .na__ink [pathLength] {
+  stroke-dasharray: 1 1;
+  animation: na-draw 1.1s var(--ease-reveal) var(--na-d, 0.1s) both;
+}
+@keyframes na-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* encendidos fijos (hamburguesas, patatas y carta): sin chisporroteo ni fallos */
+.na--steady[data-shown] .na__light {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .na[data-shown] .na__light,
+  .na--flicker[data-shown] .na__light,
+  :root[data-theme="light"] .na[data-shown] .na__ink [pathLength] {
+    animation: none;
+  }
+}
+
+/* ---------- Dónde va cada una ---------- */
+
+/* 06 Big type: la barra de diner grande y centrada, en su propia fila debajo del texto */
+/* ocupa la fila entera (con un ancho máximo cabría al lado del texto) y el dibujo se centra dentro */
+.bigtype__neon {
+  flex: 0 0 100%;
+  margin-top: clamp(12px, 3vw, 36px);
+}
+.bigtype__neon svg {
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+
+/* 07 Patatas: ketchup y mostaza en la fila del texto */
+.fries__neon {
+  width: clamp(112px, 12vw, 168px);
+  margin-left: auto;
+}
+
+/* 08 El local: la franja nocturna de Las Vegas debajo del titular. En ordenador deja libre la derecha de la columna,
+   donde sobresale la polaroid de las costillas; en móvil (la foto va arriba) ocupa todo el ancho */
+.venue__neon {
+  width: min(100%, 540px);
+  max-width: calc(100% - clamp(0px, 9vw, 120px));
+}
+@media (max-width: 639px) {
+  .venue__neon {
+    max-width: 100%;
+  }
+}
+
+/* Carta: rótulo vertical a la derecha del título (la segunda línea, en los cinco idiomas, no llega hasta él) */
+.menu__title-wrap {
+  position: relative;
+}
+.menu__neon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: var(--na-ratio);
+  max-width: 24vw; /* a 360 px «CARTA.» llega casi al borde */
+}
+.menu__neon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Carta: un dibujo por apartado, al lado del título. El título manda: su columna mide lo que mide el texto (como
+   mucho el ancho menos 76 px, y nunca menos que su palabra más larga, así que no se recorta en ningún idioma) y el
+   dibujo ocupa lo que queda, hasta su tamaño. El tamaño va en em del título (font-size igual al del h2) para que no
+   sea mucho más alto que él y no abra hueco. La nota va debajo, a todo el ancho. */
+.menu-cat__head {
+  display: grid;
+  grid-template-columns: fit-content(calc(100% - 76px)) minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+.menu-cat__head > h2 {
+  grid-column: 1;
+  grid-row: 1;
+}
+.menu-cat__note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+/* el título baja un poco (antes clamp(52px, 5.4vw, 80px)) para que el dibujo quepa a su lado */
+.menu-cat__head .display {
+  font-size: clamp(44px, 4.6vw, 66px);
+}
+.menu-cat__neon {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-size: clamp(44px, 4.6vw, 66px); /* el mismo que el título */
+  width: min(100%, 1.5em);
+  container-type: inline-size;
+}
+.menu-cat--compacta .menu-cat__neon {
+  width: min(100%, 3.2em);
+}
+/* si una palabra muy larga (ACCOMPAGNEMENTS, HOLZKOHLEGRILL) apenas deja sitio, mejor sin dibujo que diminuto */
+@container (max-width: 40px) {
+  .menu-cat__neon svg {
+    display: none;
+  }
+}
+
+/* Bebidas: un icono pequeño al final de algunos subtítulos (café, cócteles, cerveza). Todos los subtítulos tienen la
+   misma altura, con icono o sin él, para que las listas de cada fila empiecen a la misma altura. */
+.menu-cat--compacta .menu-group__title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+}
+.menu-group__neon {
+  flex: none;
+  width: 48px;
+  margin-bottom: 2px;
+}

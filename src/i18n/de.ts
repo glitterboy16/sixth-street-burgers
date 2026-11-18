@@ -60,19 +60,6 @@ const de: Dict = {
       "chicken-burger": "Knuspriges Hähnchenfilet, Salat, Tomate, Cheddar und hausgemachte Mayonnaise.",
     },
   },
-  inside: {
-    corner: "Nichts zu verbergen",
-    lines: ["WAS IST", "DRIN?"],
-    sub: "Der Smash Burger, Schicht für Schicht.",
-    ingredients: [
-      ["Butter-Brioche", "Auf der Plancha getoastet"],
-      ["Zwiebeln", "Gegrillt, mit hausgemachter Burgersauce"],
-      ["Doppel-Smash", "Zwei Rindfleisch-Patties, auf der Plancha gepresst"],
-      ["Doppelt Cheddar", "Über dem Fleisch geschmolzen"],
-      ["Bacon", "Knusprig"],
-      ["Burgersauce", "Hausrezept"],
-    ],
-  },
   bigtype: {
     corner: "Offene Küche",
     lines: ["ECHT", "GEMACHT."],
@@ -145,7 +132,6 @@ const de: Dict = {
     "double-trouble": "Double Trouble: zwei Patties, Cheddar, Bacon, Gurken und ein Zwiebelring",
     "chicken-burger": "Chicken Burger: knuspriges Hähnchen mit Cheddar, Salat und Tomate im Brioche-Bun",
     "volcano": "Burger mit einer Kaskade aus geschmolzenem Cheddar und Bacon",
-    "que-lleva": "Der Smash Burger in Schichten: Brioche-Bun, Zwiebeln mit Sauce, Doppel-Smash mit Cheddar, Bacon und Bun mit Sauce",
     "patatas": "Pommes mit Sauce und geriebenem Käse",
   },
   menu: {

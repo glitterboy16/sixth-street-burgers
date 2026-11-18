@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g data-tube="amber"><path d="M62 104 L62 198 Q62 210 74 210 L138 210 Q150 210 150 198 L150 104"/><path d="M76 194 L136 194"/><path d="M150 114 L166 114 Q186 114 186 134 L186 162 Q186 182 166 182 L150 182"/><path d="M150 130 L162 130 Q170 130 170 138 L170 158 Q170 166 162 166 L150 166"/><path d="M75 142 L75 178"/></g>
+<g data-tube="cream"><path d="M58 100 A13 13 0 0 1 61 74 A18 18 0 0 1 92 58 A19 19 0 0 1 128 58 A17 17 0 0 1 154 78 A10 10 0 0 1 151 100"/><path d="M58 100 Q66 108 78 104 L78 124 A6 6 0 0 0 90 124 L90 106 Q122 114 151 100"/><path d="M159 46a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M172.5 30a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0"/></g>
+<g data-tube="red"><path d="M108 135L113 147L126 148L116 156.5L119 169.5L108 162.5L97 169.5L100 156.5L90 148L103 147Z"/></g>
+</svg>

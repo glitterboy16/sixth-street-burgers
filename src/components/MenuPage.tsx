@@ -7,10 +7,24 @@ import Corner from "@/components/kit/Corner";
 import Line from "@/components/kit/Line";
 import Checker from "@/components/kit/Checker";
 import TodayHours from "@/components/kit/TodayHours";
+import NeonArt from "@/components/kit/NeonArt";
+import type { NeonArtId } from "@/data/neon-art";
 import { L, precio, type Plato } from "@/data/carta";
 import { getDatos } from "@/lib/datos";
 import CartaZona from "@/components/admin/CartaZona";
 import { dict, homeHref, hoursLines, type Lang } from "@/i18n";
+
+// Un dibujo por apartado (trazo de día, neón de noche) y su fondo de noche; en Bebidas, iconos en tres subgrupos.
+// En la carta todos los dibujos están encendidos fijos (steady): sin chisporrotear ni fallar.
+const CAT_ART: Record<string, { id: NeonArtId; surface: "dark" | "light" | "teal" | "red" }> = {
+  hamburguesas: { id: "smoke-house", surface: "light" },
+  "para-empezar": { id: "fries", surface: "dark" },
+  "a-la-brasa": { id: "steak", surface: "red" },
+  ensaladas: { id: "cactus-saguaro", surface: "teal" },
+  postres: { id: "ice-cream", surface: "light" },
+  bebidas: { id: "fila-cocteles", surface: "dark" },
+};
+const GROUP_ART: Record<string, NeonArtId> = { "Café y té": "cafe", "Cócteles": "daiquiri", "Cervezas": "cerveza" };
 
 /**
  * Página /carta/: la carta real del local por apartados (Supabase, con data/carta.ts de respaldo), con el lenguaje
@@ -67,12 +81,15 @@ export default async function MenuPage({ lang }: { lang: Lang }) {
             <TodayHours />
           </Corner>
           <p className="mono menu__kicker">{t.menu.kicker}</p>
-          <h1 id="carta-title" className="display menu__title">
-            <Line>{t.menu.title[0]}</Line>
-            <Line delay="0.08s" className="accent-red">
-              {t.menu.title[1]}
-            </Line>
-          </h1>
+          <div className="menu__title-wrap">
+            <h1 id="carta-title" className="display menu__title">
+              <Line>{t.menu.title[0]}</Line>
+              <Line delay="0.08s" className="accent-red">
+                {t.menu.title[1]}
+              </Line>
+            </h1>
+            <NeonArt id="rotulo-vertical" steady className="menu__neon" />
+          </div>
           <div className="menu__hero-row">
             <p className="lead menu__intro">{t.menu.intro}</p>
             <nav className="menu__index mono" aria-label={t.menu.index}>
@@ -101,6 +118,14 @@ export default async function MenuPage({ lang }: { lang: Lang }) {
                     <Line>{L(c.titulo, lang)}</Line>
                   </h2>
                   {c.nota && <p className="menu-cat__note">{L(c.nota, lang)}</p>}
+                  {CAT_ART[c.id] && (
+                    <NeonArt
+                      id={CAT_ART[c.id].id}
+                      surface={CAT_ART[c.id].surface}
+                      steady
+                      className="menu-cat__neon"
+                    />
+                  )}
                 </header>
                 {c.grupos.length === 1 && !c.grupos[0].titulo ? (
                   <ul className="menu-list">{c.grupos[0].platos.map(item)}</ul>
@@ -108,7 +133,12 @@ export default async function MenuPage({ lang }: { lang: Lang }) {
                   <div className="menu-groups">
                     {c.grupos.map((g, gi) => (
                       <div key={gi} className="menu-group">
-                        {g.titulo && <h3 className="mono menu-group__title">{L(g.titulo, lang)}</h3>}
+                        {g.titulo && (
+                          <h3 className="mono menu-group__title">
+                            <span>{L(g.titulo, lang)}</span>
+                            {GROUP_ART[g.titulo.es] && <NeonArt id={GROUP_ART[g.titulo.es]} steady className="menu-group__neon" />}
+                          </h3>
+                        )}
                         <ul className="menu-list">{g.platos.map(item)}</ul>
                       </div>
                     ))}

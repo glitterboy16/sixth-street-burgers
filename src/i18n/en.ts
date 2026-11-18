@@ -60,19 +60,6 @@ const en: Dict = {
       "chicken-burger": "Crispy chicken fillet, lettuce, tomato, Cheddar and homemade mayonnaise.",
     },
   },
-  inside: {
-    corner: "Nothing to hide",
-    lines: ["WHAT'S", "INSIDE?"],
-    sub: "The Smash Burger, layer by layer.",
-    ingredients: [
-      ["Butter brioche", "Toasted on the griddle"],
-      ["Onions", "Griddled, with homemade burger sauce"],
-      ["Double smash", "Two beef patties smashed on the griddle"],
-      ["Double Cheddar", "Melted over the beef"],
-      ["Bacon", "Crispy"],
-      ["Burger sauce", "House recipe"],
-    ],
-  },
   bigtype: {
     corner: "Open kitchen",
     lines: ["MADE", "FOR REAL."],
@@ -145,7 +132,6 @@ const en: Dict = {
     "double-trouble": "Double Trouble: two patties, Cheddar, bacon, pickles and an onion ring",
     "chicken-burger": "Chicken Burger: crispy chicken with Cheddar, lettuce and tomato in a brioche bun",
     "volcano": "Burger with a cascade of melted Cheddar and bacon",
-    "que-lleva": "The Smash Burger opened up in layers: brioche bun, onions with sauce, double smash with Cheddar, bacon and sauced bun",
     "patatas": "Fries with sauce and grated cheese",
   },
   menu: {

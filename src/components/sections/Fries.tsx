@@ -3,6 +3,7 @@ import Line from "@/components/kit/Line";
 import Arrow from "@/components/kit/Arrow";
 import Checker from "@/components/kit/Checker";
 import ImageSlot from "@/components/kit/ImageSlot";
+import NeonArt from "@/components/kit/NeonArt";
 import { dict, type Lang } from "@/i18n";
 
 export default function Fries({ lang }: { lang: Lang }) {
@@ -28,6 +29,7 @@ export default function Fries({ lang }: { lang: Lang }) {
           <div className="fries__sub">
             <Arrow width={90} height={60} color="#0B0B0D" style={{ transform: "scaleX(-1) rotate(20deg)" }} />
             <p className="mono">{t.fries.sub}</p>
+            <NeonArt id="ketchup-mustard" surface="light" steady className="fries__neon" />
           </div>
         </div>
       </div>

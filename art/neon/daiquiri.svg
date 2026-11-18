@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g data-tube="cream"><path d="M130 88L44 88C46 128 76 146 108 146C130.5 146 152 137 163.5 118"/><path d="M108 146 L108 205"/><path d="M74 212 C90 204 126 204 142 212"/></g>
+<g data-tube="red"><path d="M58 109C74.5 104.5 91.5 104.5 108 109C122.5 113 137 113.5 151.5 110.5"/><path d="M147 88.5C153 104 172 112 182 112.5C189 105.5 198.5 87 193 72"/><path d="M162 87L165.5 93"/><path d="M181 80L182 87"/><path d="M176 96L178 102.5"/></g>
+<g data-tube="teal"><path d="M166 68.5Q147.5 62.5 137.5 81Q154.5 81 166 68.5Q176 52 195.5 60Q183 71 166 68.5"/><path d="M165.5 67.5C163 60 163 53.5 166.5 47"/></g>
+</svg>
