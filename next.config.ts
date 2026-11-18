@@ -36,11 +36,15 @@ const nextConfig: NextConfig = {
   },
   // las URL llevan barra final en todos los despliegues (/en/, /carta/): mismas rutas en Vercel y GitHub Pages
   trailingSlash: true,
+  // archivos *.vercel.ts (la ruta /api/revalidar/ que llama Supabase) solo fuera de la exportación estática
+  pageExtensions: isPages ? ["tsx", "ts", "jsx", "js"] : ["vercel.ts", "tsx", "ts", "jsx", "js"],
   cacheComponents: !isPages,
   partialPrefetching: !isPages,
   // fotos de producto y recortes a calidad 90 y en AVIF cuando el navegador lo admite (con 75 se perdía detalle)
   images: { qualities: [75, 90], formats: ["image/avif", "image/webp"] },
   turbopack: {
+    // sin "use cache" (exportación estática) el contenido sale del código, no de Supabase
+    ...(isPages ? { resolveAlias: { "@/lib/datos": "./src/lib/datos-local.ts" } } : {}),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

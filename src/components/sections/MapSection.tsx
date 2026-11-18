@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Map as MapboxMap } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { site } from "@/data/site";
+import type { Local } from "@/data/datos";
+import { useDatos } from "@/components/DatosContext";
 import { onThemeChange, prefersReducedMotion } from "@/lib/motion";
 import { useLang } from "@/i18n/LangContext";
 import Corner from "@/components/kit/Corner";
@@ -16,11 +17,14 @@ import TodayHours from "@/components/kit/TodayHours";
 // la tarjeta con la dirección sobre un panel liso: la sección nunca se ve rota.
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
-const { lng, lat } = site.geo;
-const GOOGLE = `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
-const APPLE = `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(site.name)}&z=16`;
+const google = ({ geo: { lat, lng } }: Local) => `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
+const apple = ({ geo: { lat, lng }, name }: Local) =>
+  `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(name)}&z=16`;
 const isApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-const mapsHref = () => (isApple() ? APPLE : GOOGLE);
+const mapsHref = (local: Local) => (isApple() ? apple(local) : google(local));
+/** 28.9208, -13.6633 → "28.92°N · 13.66°O" */
+const coords = ({ geo: { lat, lng } }: Local) =>
+  `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "N" : "S"} · ${Math.abs(lng).toFixed(2)}°${lng >= 0 ? "E" : "O"}`;
 const noop = () => () => {};
 
 type Theme = "dark" | "light";
@@ -158,14 +162,20 @@ const PIN_HTML = '<span class="mapsec__pin-body"><span class="mapsec__pulse"></s
 
 export default function MapSection() {
   const { lang, t } = useLang();
+  const { local } = useDatos();
+  const { lng, lat } = local.geo;
   const box = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   // en servidor y antes de hidratar, Google Maps; en el cliente, Apple Maps si es iPhone/iPad/Mac
-  const href = useSyncExternalStore(noop, mapsHref, () => GOOGLE);
+  const href = useSyncExternalStore(
+    noop,
+    () => mapsHref(local),
+    () => google(local),
+  );
   const [state, setState] = useState<"idle" | "ready" | "static">(TOKEN ? "idle" : "static");
 
   useEffect(() => {
-    const url = mapsHref();
+    const url = mapsHref(local);
     const sec = box.current,
       el = host.current;
     if (!sec || !el || !TOKEN) return;
@@ -234,11 +244,11 @@ export default function MapSection() {
       off();
       map?.remove();
     };
-  }, [lang, t]);
+  }, [lang, t, local, lng, lat]);
 
   return (
     <section id="donde" ref={box} className={`sec sec--themed mapsec is-${state}`} aria-labelledby="donde-title">
-      <Corner pos="tr">28.92°N · 13.66°O</Corner>
+      <Corner pos="tr">{coords(local)}</Corner>
       <div ref={host} className="mapsec__map" role="region" aria-label={t.map.aria} />
       {state === "static" && (
         <a
@@ -257,7 +267,7 @@ export default function MapSection() {
           <br />
           {t.map.lines[1]}
         </h2>
-        <address className="mono mapsec__addr">{site.address.join(" · ")}</address>
+        <address className="mono mapsec__addr">{local.address.join(" · ")}</address>
         <p className="mono mapsec__hours">
           <TodayHours />
         </p>

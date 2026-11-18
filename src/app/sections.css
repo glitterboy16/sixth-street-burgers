@@ -1400,6 +1400,27 @@
   padding: 32px 0 24px;
   color: var(--muted);
 }
+/* acceso al modo admin: discreto, en la línea del copyright */
+.footer__login {
+  padding: 12px 0;
+  margin: -12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  opacity: 0.6;
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: opacity 0.2s, text-decoration-color 0.2s;
+}
+.footer__login:hover,
+.footer__login:focus-visible {
+  opacity: 1;
+  text-decoration-color: currentColor;
+}
 .footer .checker {
   margin: 0 calc(-1 * var(--gutter));
 }

@@ -19,7 +19,7 @@ import Boot from "@/components/Boot";
 import HERO_ANCHO from "@/data/hero-ancho.json";
 import HERO_ALTO from "@/data/hero-alto.json";
 import { AMPLIACION_MAX, Z_CERRADA, Z_MOVIL } from "@/components/sections/hero-zoom";
-import { schedule, site } from "@/data/site";
+import { getDatos } from "@/lib/datos";
 import { dict, homeHref, menuHref, type Lang } from "@/i18n";
 import { SITE_URL } from "@/i18n/meta";
 
@@ -33,37 +33,38 @@ const preloadScript = `(function(){try{var A=${JSON.stringify(first(HERO_ANCHO, 
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-export default function Home({ lang }: { lang: Lang }) {
+export default async function Home({ lang }: { lang: Lang }) {
   const t = dict(lang);
+  const { local, horario } = await getDatos();
   const url = `${SITE_URL}${homeHref(lang)}`;
   // datos estructurados del restaurante (Google): dirección, horario, mapa y carta
   const ld = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
-    name: site.name,
+    name: local.name,
     url,
     image: `${SITE_URL}${BASE}/images/og-v4.jpg`,
     description: t.meta.description,
     servesCuisine: ["Smash burgers", "American"],
     priceRange: "€€",
-    telephone: site.phone,
+    telephone: local.phone,
     address: {
       "@type": "PostalAddress",
-      streetAddress: site.address[0],
-      addressLocality: site.address[1],
-      addressRegion: site.address[2],
-      postalCode: site.postalCode,
+      streetAddress: local.address[0],
+      addressLocality: local.address[1],
+      addressRegion: local.address[2],
+      postalCode: local.postalCode,
       addressCountry: "ES",
     },
-    geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
-    openingHoursSpecification: schedule.map((s) => ({
+    geo: { "@type": "GeoCoordinates", latitude: local.geo.lat, longitude: local.geo.lng },
+    openingHoursSpecification: horario.map((s) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: s.days.map((d) => DAYS[d]),
       opens: s.open,
       closes: s.close,
     })),
     hasMenu: `${SITE_URL}${menuHref(lang)}`,
-    sameAs: [site.instagram.url],
+    sameAs: local.instagram.url ? [local.instagram.url] : [],
   };
 
   return (

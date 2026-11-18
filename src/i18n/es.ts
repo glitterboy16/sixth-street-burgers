@@ -23,12 +23,12 @@ const es = {
     closeMenu: "Cerrar menú",
     language: "Idioma",
     openToday: "Abierto hoy",
+    closedToday: "Hoy cerrado",
     backTop: "Volver arriba",
     scroll: "Scroll",
     loading: "Cargando",
   },
   nav: { menu: "Carta", venue: "El local", visit: "Visítanos" },
-  schedule: ["Lun–Jue", "Vie–Sáb", "Dom"],
   hero: {
     aria: "Portada",
     titleA: ["MUERDE", "FUERTE."],
@@ -128,6 +128,7 @@ const es = {
     button: "Pide ya",
   },
   footer: {
+    login: "Iniciar sesión",
     address: "Dirección",
     hours: "Horario",
     instagram: "Instagram",

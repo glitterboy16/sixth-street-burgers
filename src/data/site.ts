@@ -1,12 +1,14 @@
 // Datos de la landing que no cambian con el idioma. Todo lo marcado MUESTRA lo tiene que confirmar el cliente.
 // Los textos traducibles viven en src/i18n/*.ts; la carta completa en src/data/carta.ts.
+// El horario, los datos del local (site sin coords/year), la carta y los precios de portada los edita el cliente en
+// Supabase (src/lib/datos.ts): lo de aquí es el contenido inicial (scripts/supabase-seed.mjs) y el respaldo.
 
 // Horario por tramos (días: 0 = domingo … 6 = sábado). MUESTRA hasta que el cliente confirme.
-// Las etiquetas de los tramos ("Lun–Jue") salen traducidas de i18n (schedule), en el mismo orden.
+// Las etiquetas ("Lun–Jue") se escriben solas en cada idioma (etiquetaDias en data/datos.ts).
 export const schedule = [
-  { label: "Lun–Jue", days: [1, 2, 3, 4], open: "13:00", close: "23:30" },
-  { label: "Vie–Sáb", days: [5, 6], open: "13:00", close: "00:30" },
-  { label: "Dom", days: [0], open: "13:00", close: "23:00" },
+  { days: [1, 2, 3, 4], open: "13:00", close: "23:30" },
+  { days: [5, 6], open: "13:00", close: "00:30" },
+  { days: [0], open: "13:00", close: "23:00" },
 ];
 
 export const site = {

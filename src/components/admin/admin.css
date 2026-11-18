@@ -1,0 +1,621 @@
+/* ===== Modo admin: solo se descarga al iniciar sesión. Usa los tokens de globals.css (claro y oscuro). ===== */
+
+html.adm-sin-scroll {
+  overflow: hidden;
+}
+html.is-admin body {
+  padding-bottom: 88px; /* la barra no tapa el pie */
+}
+
+.adm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Modal ---------- */
+.adm-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto; /* el reset global quita el centrado de <dialog> */
+  width: min(600px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: min(88dvh, 920px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.45);
+}
+.adm-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.adm-modal::backdrop {
+  background: rgb(11 10 9 / 0.66);
+  backdrop-filter: blur(3px);
+}
+.adm-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 16px 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.adm-modal__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.adm-modal__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 24px;
+}
+.adm-modal__pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+}
+.adm-modal__izq {
+  margin-right: auto;
+}
+@media (max-width: 520px) {
+  .adm-modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+  .adm-modal__body,
+  .adm-modal__pie {
+    padding-inline: 16px;
+  }
+  .adm-modal__head {
+    padding-left: 16px;
+  }
+}
+
+/* ---------- Formularios ---------- */
+.adm-form {
+  display: grid;
+  gap: 18px;
+}
+.adm-form > .btn {
+  justify-self: start;
+}
+@media (min-width: 640px) {
+  .adm-form--2 {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 16px;
+  }
+  .adm-form--2 > .adm-aviso {
+    grid-column: 1 / -1;
+  }
+}
+.adm-campo {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.adm-campo__etq {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.adm-campo__ayuda {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.adm-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px; /* 16 px: iOS no hace zoom al enfocar */
+  line-height: 1.4;
+  transition: border-color 0.15s;
+}
+textarea.adm-input {
+  resize: vertical;
+  min-height: 84px;
+}
+.adm-input:hover {
+  border-color: var(--muted);
+}
+.adm-input:focus-visible {
+  border-color: var(--cheese);
+}
+.adm-input--precio {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.adm-fila {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 480px) {
+  .adm-fila {
+    grid-template-columns: 150px 1fr;
+  }
+}
+.adm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.adm-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--red);
+}
+.adm-check--aviso {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cheese) 16%, transparent);
+  font-size: 14px;
+}
+.adm-texto {
+  display: grid;
+  gap: 10px;
+}
+.adm-trad > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.adm-trad > summary:hover {
+  color: var(--fg);
+}
+.adm-trad[open] {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--border);
+}
+.adm-trad__n {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.adm-aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.adm-aviso--error {
+  color: var(--red-text);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+}
+.adm-aviso--ok {
+  color: var(--link);
+  background: color-mix(in srgb, var(--teal) 14%, transparent);
+}
+.adm-intro,
+.adm-nota,
+.adm-cargando {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.adm-form__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.adm-enlace {
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.adm-enlace:hover {
+  color: var(--fg);
+}
+
+/* ---------- Botones pequeños ---------- */
+.adm-icono {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+.adm-icono:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.adm-icono:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.adm-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.adm-boton:hover:not(:disabled) {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.adm-borrar {
+  border: 1px solid color-mix(in srgb, var(--red) 50%, transparent);
+  color: var(--red-text);
+}
+.adm-borrar:hover,
+.adm-borrar.is-armado {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--ink);
+}
+
+/* ---------- Barra del modo admin (siempre oscura) ---------- */
+.adm-barra {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+  transform: translateX(-50%);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.adm-barra::-webkit-scrollbar {
+  display: none;
+}
+.adm-barra > button,
+.adm-barra > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.adm-barra > button:hover,
+.adm-barra > a:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+}
+.adm-barra__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 0 12px 0 10px;
+  font-size: 11px;
+  color: var(--cheese);
+}
+.adm-barra__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cheese);
+}
+@media (max-width: 720px) {
+  .adm-barra__largo {
+    display: none;
+  }
+  .adm-barra {
+    gap: 0;
+  }
+  .adm-barra > button,
+  .adm-barra > a {
+    padding: 0 11px;
+    gap: 6px;
+  }
+  .adm-barra__chip {
+    padding: 0 6px 0 10px;
+  }
+}
+
+/* ---------- Horario ---------- */
+.adm-tramo {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.adm-dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adm-dia {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.adm-dia:hover {
+  border-color: var(--fg);
+}
+.adm-dia[aria-pressed="true"] {
+  background: var(--cheese);
+  border-color: var(--cheese);
+  color: var(--ink);
+}
+.adm-horas {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.adm-horas label {
+  display: grid;
+  gap: 6px;
+}
+.adm-horas .adm-input {
+  width: 128px;
+  font-family: var(--font-mono);
+}
+.adm-horas .adm-icono {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Color del apartado ---------- */
+.adm-tonos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.adm-tonos legend {
+  margin-bottom: 8px;
+}
+.adm-tono {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.adm-tono input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.adm-tono::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  border-radius: 50%;
+}
+.adm-tono--cheese::before {
+  background: var(--cheese);
+}
+.adm-tono--red::before {
+  background: var(--red);
+}
+.adm-tono--teal::before {
+  background: var(--teal);
+}
+.adm-tono--plain::before {
+  background: var(--bg);
+}
+.adm-tono:has(input:checked) {
+  border-color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+.adm-tono:has(input:focus-visible) {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* ---------- Carta editable ---------- */
+.adm-carta.is-ocupado {
+  cursor: progress;
+}
+.adm-carta-error {
+  position: sticky;
+  top: calc(var(--nav-h) + 8px);
+  z-index: 5;
+  padding: 0 var(--gutter);
+  margin: 12px 0;
+}
+.adm-carta-error .adm-aviso {
+  background: var(--red);
+  color: var(--ink);
+}
+.adm-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 8px;
+}
+.adm-item__editar {
+  display: block;
+  width: 100%;
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  box-sizing: content-box;
+}
+.adm-item__editar:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.adm-item__editar .menu-item__desc {
+  display: block;
+}
+.adm-item__acciones {
+  display: flex;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.adm-item:hover .adm-item__acciones,
+.adm-item:focus-within .adm-item__acciones {
+  opacity: 1;
+}
+.adm-item.is-oculto .adm-item__editar {
+  opacity: 0.45;
+}
+.adm-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.menu-cat__head > .adm-chip {
+  margin: 12px 0 0;
+}
+.adm-chip--portada {
+  border-style: dashed;
+}
+.menu-cat.is-oculto .menu-cat__grid {
+  opacity: 0.5;
+}
+.adm-anadir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 1px dashed color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.adm-anadir:hover:not(:disabled) {
+  border-style: solid;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.adm-cat__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+}
+.adm-grupo__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adm-grupo__acciones {
+  display: flex;
+  margin: -8px -6px -8px 0;
+}
+.adm-nuevo-apartado {
+  display: grid;
+  place-items: center;
+}
+.adm-carta button:disabled {
+  cursor: default;
+}

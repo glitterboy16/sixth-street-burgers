@@ -22,12 +22,12 @@ const de: Dict = {
     closeMenu: "Menü schließen",
     language: "Sprache",
     openToday: "Heute geöffnet",
+    closedToday: "Heute geschlossen",
     backTop: "Nach oben",
     scroll: "Scrollen",
     loading: "Lädt",
   },
   nav: { menu: "Karte", venue: "Das Lokal", visit: "Besuch uns" },
-  schedule: ["Mo–Do", "Fr–Sa", "So"],
   hero: {
     aria: "Startseite",
     titleA: ["BEISS", "KRÄFTIG ZU."],
@@ -127,6 +127,7 @@ const de: Dict = {
     button: "Jetzt bestellen",
   },
   footer: {
+    login: "Anmelden",
     address: "Adresse",
     hours: "Öffnungszeiten",
     instagram: "Instagram",

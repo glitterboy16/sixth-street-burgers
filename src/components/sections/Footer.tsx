@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { site } from "@/data/site";
+import { getDatos } from "@/lib/datos";
 import WelcomeBadge from "@/components/kit/WelcomeBadge";
+import AdminAcceso from "@/components/admin/AdminAcceso";
 import Checker from "@/components/kit/Checker";
 import { dict, hoursLines, menuHref, type Lang } from "@/i18n";
 
@@ -12,8 +14,9 @@ const lines = (arr: string[]) =>
     </span>
   ));
 
-export default function Footer({ lang }: { lang: Lang }) {
+export default async function Footer({ lang }: { lang: Lang }) {
   const t = dict(lang);
+  const { local, horario } = await getDatos();
   return (
     <footer className="footer">
       {/* foto real del neón sobre el ladrillo (Instagram del local): banda apaisada en escritorio, vertical en móvil */}
@@ -27,20 +30,22 @@ export default function Footer({ lang }: { lang: Lang }) {
       <div className="footer__grid mono">
         <div>
           <h3>{t.footer.address}</h3>
-          <p>{lines(site.address)}</p>
+          <p>{lines(local.address)}</p>
         </div>
         <div>
           <h3>{t.footer.hours}</h3>
-          <p>{lines(hoursLines(lang))}</p>
+          <p>{lines(hoursLines(lang, horario))}</p>
         </div>
         <div>
           <h3>{t.footer.menu}</h3>
           <a href={menuHref(lang)}>
             {t.footer.fullMenu} <span className="arr" aria-hidden="true">→</span>
           </a>
-          <a href={site.instagram.url} target="_blank" rel="noopener">
-            {site.instagram.handle} <span className="arr" aria-hidden="true">↗</span>
-          </a>
+          {local.instagram.url && (
+            <a href={local.instagram.url} target="_blank" rel="noopener">
+              {local.instagram.handle} <span className="arr" aria-hidden="true">↗</span>
+            </a>
+          )}
         </div>
         <div>
           <h3>{t.footer.legal}</h3>
@@ -50,8 +55,11 @@ export default function Footer({ lang }: { lang: Lang }) {
         </div>
       </div>
       <div className="footer__bar mono">
-        <span>© {site.year} Sixth Street Burgers</span>
+        <span>
+          © {site.year} {local.name}
+        </span>
         <span>{t.common.tagline}</span>
+        <AdminAcceso label={t.footer.login} />
       </div>
       <Checker />
     </footer>

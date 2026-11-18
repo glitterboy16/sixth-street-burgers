@@ -22,12 +22,12 @@ const fr: Dict = {
     closeMenu: "Fermer le menu",
     language: "Langue",
     openToday: "Ouvert aujourd'hui",
+    closedToday: "Fermé aujourd'hui",
     backTop: "Retour en haut",
     scroll: "Défiler",
     loading: "Chargement",
   },
   nav: { menu: "Carte", venue: "Le lieu", visit: "Venez nous voir" },
-  schedule: ["Lun–Jeu", "Ven–Sam", "Dim"],
   hero: {
     aria: "Accueil",
     titleA: ["MORDS", "FORT."],
@@ -127,6 +127,7 @@ const fr: Dict = {
     button: "Commande",
   },
   footer: {
+    login: "Connexion",
     address: "Adresse",
     hours: "Horaires",
     instagram: "Instagram",

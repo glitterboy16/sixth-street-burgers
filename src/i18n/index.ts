@@ -3,7 +3,7 @@ import en from "./en";
 import de from "./de";
 import fr from "./fr";
 import it from "./it";
-import { schedule } from "@/data/site";
+import { lineasHorario, type Tramo } from "@/data/datos";
 import type { Lang } from "./config";
 
 export type { Dict };
@@ -15,5 +15,4 @@ const DICTS: Record<Lang, Dict> = { es, en, de, fr, it };
 export const dict = (lang: Lang): Dict => DICTS[lang];
 
 /** Líneas de horario en el idioma: "Lun–Jue 13:00–23:30" … */
-export const hoursLines = (lang: Lang) =>
-  schedule.map((s, i) => `${DICTS[lang].schedule[i] ?? s.label} ${s.open}–${s.close}`);
+export const hoursLines = (lang: Lang, horario: Tramo[]) => lineasHorario(horario, lang);

@@ -7,17 +7,20 @@ import Corner from "@/components/kit/Corner";
 import Line from "@/components/kit/Line";
 import Checker from "@/components/kit/Checker";
 import TodayHours from "@/components/kit/TodayHours";
-import { carta, L, precio, type Plato } from "@/data/carta";
-import { site } from "@/data/site";
+import { L, precio, type Plato } from "@/data/carta";
+import { getDatos } from "@/lib/datos";
+import CartaZona from "@/components/admin/CartaZona";
 import { dict, homeHref, hoursLines, type Lang } from "@/i18n";
 
 /**
- * Página /carta/: la carta real del local por apartados (data/carta.ts), con el lenguaje visual de la portada:
- * Anton a lo grande, mono para precios, paneles de color. Las bebidas van en una lista apretada por subgrupos.
+ * Página /carta/: la carta real del local por apartados (Supabase, con data/carta.ts de respaldo), con el lenguaje
+ * visual de la portada: Anton a lo grande, mono para precios, paneles de color. Las bebidas van en una lista
+ * apretada por subgrupos.
  */
-export default function MenuPage({ lang }: { lang: Lang }) {
+export default async function MenuPage({ lang }: { lang: Lang }) {
   const t = dict(lang);
-  const tel = site.phone.replace(/\s/g, "");
+  const { carta, local, horario } = await getDatos();
+  const tel = local.phone.replace(/\s/g, "");
   // datos estructurados de la carta (Google puede mostrar platos y precios)
   const ld = {
     "@context": "https://schema.org",
@@ -39,7 +42,7 @@ export default function MenuPage({ lang }: { lang: Lang }) {
   };
 
   const item = (p: Plato, i: number) => (
-    <li key={p.nombre.es} className="menu-item" data-reveal="1" style={{ "--delay": `${Math.min(i, 8) * 0.04}s` } as CSSProperties}>
+    <li key={`${i}-${p.nombre.es}`} className="menu-item" data-reveal="1" style={{ "--delay": `${Math.min(i, 8) * 0.04}s` } as CSSProperties}>
       <div className="menu-item__row">
         <span className="menu-item__name">{L(p.nombre, lang)}</span>
         <span className="menu-item__dots" aria-hidden="true" />
@@ -83,36 +86,38 @@ export default function MenuPage({ lang }: { lang: Lang }) {
         </section>
         <Checker />
 
-        {carta.map((c, ci) => (
-          <section
-            key={c.id}
-            id={c.id}
-            className={`sec menu-cat menu-cat--${c.tone}${c.compacta ? " menu-cat--compacta" : ""}`}
-            aria-labelledby={`cat-${c.id}`}
-          >
-            {ci === 0 && <div className="sparkle menu-cat__sparkle" aria-hidden="true" />}
-            <div className="menu-cat__grid">
-              <header className="menu-cat__head">
-                <h2 id={`cat-${c.id}`} className="display">
-                  <Line>{L(c.titulo, lang)}</Line>
-                </h2>
-                {c.nota && <p className="menu-cat__note">{L(c.nota, lang)}</p>}
-              </header>
-              {c.grupos.length === 1 && !c.grupos[0].titulo ? (
-                <ul className="menu-list">{c.grupos[0].platos.map(item)}</ul>
-              ) : (
-                <div className="menu-groups">
-                  {c.grupos.map((g, gi) => (
-                    <div key={gi} className="menu-group">
-                      {g.titulo && <h3 className="mono menu-group__title">{L(g.titulo, lang)}</h3>}
-                      <ul className="menu-list">{g.platos.map(item)}</ul>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        ))}
+        <CartaZona lang={lang}>
+          {carta.map((c, ci) => (
+            <section
+              key={c.id}
+              id={c.id}
+              className={`sec menu-cat menu-cat--${c.tone}${c.compacta ? " menu-cat--compacta" : ""}`}
+              aria-labelledby={`cat-${c.id}`}
+            >
+              {ci === 0 && <div className="sparkle menu-cat__sparkle" aria-hidden="true" />}
+              <div className="menu-cat__grid">
+                <header className="menu-cat__head">
+                  <h2 id={`cat-${c.id}`} className="display">
+                    <Line>{L(c.titulo, lang)}</Line>
+                  </h2>
+                  {c.nota && <p className="menu-cat__note">{L(c.nota, lang)}</p>}
+                </header>
+                {c.grupos.length === 1 && !c.grupos[0].titulo ? (
+                  <ul className="menu-list">{c.grupos[0].platos.map(item)}</ul>
+                ) : (
+                  <div className="menu-groups">
+                    {c.grupos.map((g, gi) => (
+                      <div key={gi} className="menu-group">
+                        {g.titulo && <h3 className="mono menu-group__title">{L(g.titulo, lang)}</h3>}
+                        <ul className="menu-list">{g.platos.map(item)}</ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          ))}
+        </CartaZona>
 
         <section className="sec sec--themed menu__close">
           <Corner pos="tr">{t.menu.closingSub}</Corner>
@@ -124,11 +129,11 @@ export default function MenuPage({ lang }: { lang: Lang }) {
           </h2>
           <div className="menu__close-row">
             <address className="mono menu__close-info">
-              {hoursLines(lang).map((h) => (
+              {hoursLines(lang, horario).map((h) => (
                 <span key={h}>{h}</span>
               ))}
-              <span>{site.address.join(" · ")}</span>
-              <a href={`tel:${tel}`}>{site.phone}</a>
+              <span>{local.address.join(" · ")}</span>
+              {tel && <a href={`tel:${tel}`}>{local.phone}</a>}
             </address>
             <div className="menu__close-actions">
               <p className="lead">{t.menu.orderNote}</p>

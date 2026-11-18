@@ -22,12 +22,12 @@ const en: Dict = {
     closeMenu: "Close menu",
     language: "Language",
     openToday: "Open today",
+    closedToday: "Closed today",
     backTop: "Back to top",
     scroll: "Scroll",
     loading: "Loading",
   },
   nav: { menu: "Menu", venue: "The place", visit: "Visit us" },
-  schedule: ["Mon–Thu", "Fri–Sat", "Sun"],
   hero: {
     aria: "Intro",
     titleA: ["BITE", "HARD."],
@@ -127,6 +127,7 @@ const en: Dict = {
     button: "Order now",
   },
   footer: {
+    login: "Log in",
     address: "Address",
     hours: "Hours",
     instagram: "Instagram",

@@ -5,6 +5,7 @@ import { products } from "@/data/site";
 import { precio } from "@/data/carta";
 import { homeHref, menuHref } from "@/i18n/config";
 import { useLang } from "@/i18n/LangContext";
+import { useDatos } from "@/components/DatosContext";
 import { clamp, onScroll, prefersReducedMotion, stageProgress } from "@/lib/motion";
 import Corner from "@/components/kit/Corner";
 import ImageSlot from "@/components/kit/ImageSlot";
@@ -16,6 +17,7 @@ const SPARK = ["var(--cheese)", "var(--red)", "var(--teal)"];
 
 export default function Products() {
   const { lang, t } = useLang();
+  const { precios } = useDatos();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -67,7 +69,7 @@ export default function Products() {
                     </h3>
                     <p className="product__desc">{t.products.desc[p.id]}</p>
                     <div className="product__buy">
-                      <span className="price">{precio(p.price, lang)}</span>
+                      <span className="price">{precio(precios[p.id] ?? p.price, lang)}</span>
                       <a href={homeHref(lang, "#visitanos")} className={`btn ${BTN[tone]}`}>
                         {t.products.order} <span className="arr" aria-hidden="true">↗</span>
                       </a>
