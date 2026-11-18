@@ -248,8 +248,10 @@ export default function Hero() {
         );
       }
     };
+    // con el hero a más de una pantalla, las descargas se paran: no le quitan ancho de banda a las fotos de abajo
+    let heroNear = true;
     const pump = (pk: Pack) => {
-      while (!disposed && pk === pack && pk.inflight < pk.lanes && pk.next < pk.order.length) {
+      while (!disposed && heroNear && pk === pack && pk.inflight < pk.lanes && pk.next < pk.order.length) {
         const i = pk.order[pk.next++];
         pk.inflight++;
         const done = () => {
@@ -530,6 +532,14 @@ export default function Hero() {
     };
 
     fit();
+    const nearIO = new IntersectionObserver(
+      ([e]) => {
+        heroNear = e.isIntersecting;
+        if (heroNear && pack) pump(pack);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    nearIO.observe(sec);
     document.fonts?.ready.then(() => {
       if (!disposed) refit();
     });
@@ -540,6 +550,7 @@ export default function Hero() {
     window.addEventListener("resize", onResize);
     return () => {
       disposed = true;
+      nearIO.disconnect();
       dropPack(pack);
       if (raf) cancelAnimationFrame(raf);
       clearTimeout(resizeT);

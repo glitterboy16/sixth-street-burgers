@@ -30,7 +30,7 @@ export default function Manifesto({ lang }: { lang: Lang }) {
           <div className="manifesto__row">
             <p className="mono">{t.manifesto.sub}</p>
             <figure className="manifesto__open" data-reveal="1">
-              <Image src="/images/pared-open.webp" alt={t.manifesto.altOpen} width={1200} height={1500} sizes="(max-width: 640px) 56vw, 280px" />
+              <Image src="/images/pared-open.webp" alt={t.manifesto.altOpen} width={1200} height={1500} sizes="(max-width: 639px) 94vw, 280px" />
             </figure>
           </div>
         </div>

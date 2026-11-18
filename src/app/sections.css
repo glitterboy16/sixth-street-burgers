@@ -644,6 +644,7 @@
     height: auto;
   }
   .products__track {
+    will-change: auto; /* en móvil no se mueve: sin capa propia (51 MB de memoria gráfica a DPR 3) */
     display: block;
     width: 100%;
     transform: none !important;
@@ -655,6 +656,7 @@
   }
   .product__photo {
     transform: none !important;
+    will-change: auto;
   }
   .product__square {
     width: 100%;

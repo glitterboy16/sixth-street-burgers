@@ -46,5 +46,40 @@ export default function Reveals() {
     return () => io.disconnect();
   }, []);
 
+  // Safari solo empieza a cargar las fotos loading="lazy" una pantalla antes de que lleguen, y en iPhone aparecían
+  // tarde. Cuando se levanta la cortina (para no competir con el primer fotograma), cada foto empieza a cargarse
+  // dos pantallas y media antes. Las que están ocultas (display: none) nunca intersecan y no se piden.
+  useEffect(() => {
+    const html = document.documentElement;
+    let io: IntersectionObserver | undefined;
+    const start = () => {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            (e.target as HTMLImageElement).loading = "eager";
+            io!.unobserve(e.target);
+          }
+        },
+        { rootMargin: "250% 0px" },
+      );
+      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => io!.observe(img));
+    };
+    if (html.classList.contains("is-ready")) {
+      start();
+      return () => io?.disconnect();
+    }
+    const mo = new MutationObserver(() => {
+      if (!html.classList.contains("is-ready")) return;
+      mo.disconnect();
+      start();
+    });
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      mo.disconnect();
+      io?.disconnect();
+    };
+  }, []);
+
   return null;
 }

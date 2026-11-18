@@ -49,8 +49,10 @@ const nextConfig: NextConfig = {
           { source: "/frames/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
         ],
       }),
-  // fotos de producto y recortes a calidad 90 y en AVIF cuando el navegador lo admite (con 75 se perdía detalle)
-  images: { qualities: [75, 90], formats: ["image/avif", "image/webp"] },
+  // fotos de producto y recortes a calidad 90 (con 75 se perdía detalle) y SOLO en AVIF: Vercel elige el primer
+  // formato de la cabecera Accept, y Safari pide WebP primero, así que el iPhone recibía WebP (2,2 veces más pesado)
+  // desde entradas de caché que nadie había calentado. Quien no admita AVIF recibe el original redimensionado.
+  images: { qualities: [75, 90], formats: ["image/avif"], minimumCacheTTL: 2678400 },
   turbopack: {
     // sin "use cache" (exportación estática) el contenido sale del código, no de Supabase
     ...(isPages ? { resolveAlias: { "@/lib/datos": "./src/lib/datos-local.ts" } } : {}),
