@@ -36,6 +36,36 @@ const plateOf = (set: Set): Plate | undefined => (set as { plate?: Plate }).plat
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const pathOf = (set: Set, size: SizeKey, i: number) => `${BASE}/frames/${set.set}/${size}/frame_${String(i).padStart(3, "0")}.webp?v=${set.stamp}`;
 
+// Memoria: un fotograma decodificado ocupa ancho × alto × 4 bytes (8,4 MB uno de 1099×1920), así que los 223 a la vez
+// pasan de 1,5 GB y Safari en iPhone cierra la pestaña. Se descargan todos, pero se guardan COMPRIMIDOS (Blob, ~100 KB
+// cada uno) y solo se decodifica una ventana alrededor del fotograma que se ve, más hacia donde va el scroll. En
+// pantallas táctiles la ventana cabe en DECODED_BUDGET; con ratón y teclado (ordenador) se quedan todos, como antes.
+type Frame = HTMLImageElement | ImageBitmap;
+const DECODED_BUDGET = 160 * 1024 * 1024;
+const frameW = (f: Frame) => (f instanceof HTMLImageElement ? f.naturalWidth : f.width);
+const release = (f: Frame | null | undefined) => {
+  if (f && !(f instanceof HTMLImageElement)) f.close();
+};
+const decodeWithImg = (b: Blob) =>
+  new Promise<Frame>((resolve, reject) => {
+    const u = URL.createObjectURL(b);
+    const im = new window.Image();
+    im.decoding = "async";
+    im.src = u;
+    im.decode().then(
+      () => {
+        URL.revokeObjectURL(u);
+        resolve(im);
+      },
+      (e) => {
+        URL.revokeObjectURL(u);
+        reject(e);
+      },
+    );
+  });
+const decodeBlob = (b: Blob): Promise<Frame> =>
+  typeof createImageBitmap === "function" ? createImageBitmap(b).catch(() => decodeWithImg(b)) : decodeWithImg(b);
+
 export default function Hero() {
   const { t } = useLang();
   const section = useRef<HTMLElement>(null);
@@ -67,10 +97,17 @@ export default function Hero() {
       FW: number;
       FH: number;
       N: number;
-      frames: (HTMLImageElement | null)[];
+      frames: (Frame | null)[]; // decodificados, listos para pintar (el 0 se queda siempre)
+      blobs: (Blob | null)[]; // descargados y comprimidos
+      keep: number; // cuántos decodificados a la vez, como mucho
+      resident: number;
+      decoding: Map<number, boolean>;
+      want: number; // fotograma que se ve ahora
+      dir: number; // hacia dónde va el scroll: 1 abre, -1 cierra
       order: number[];
       next: number;
       inflight: number;
+      lanes: number; // descargas a la vez
       EXT: number; // px de prolongación a la izquierda (0 si no hay)
       F: number; // px de fundido de la prolongación sobre el vídeo
       plate: HTMLImageElement | null;
@@ -108,8 +145,11 @@ export default function Hero() {
       push(count - 1);
       for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += step) push(i);
       const pl = plateOf(set);
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      const keep = touch ? Math.max(12, Math.floor(DECODED_BUDGET / (width * height * 4))) : count;
       const pk: Pack = {
-        set, size, FW: width, FH: height, N: count, frames: Array(count).fill(null), order, next: 0, inflight: 0,
+        set, size, FW: width, FH: height, N: count, frames: Array(count).fill(null), blobs: Array(count).fill(null),
+        keep, resident: 0, decoding: new Map(), want: 0, dir: 1, order, next: 0, inflight: 0, lanes: touch ? 4 : 6,
         EXT: pl ? pl.ext * width : 0, F: pl ? pl.fade * width : 0, plate: null,
         hq, hqImgs: new Map(), hqLoading: new Map(),
       };
@@ -150,28 +190,107 @@ export default function Hero() {
         () => pk.hqLoading.set(i, false),
       );
     };
-    const pump = (pk: Pack) => {
-      while (!disposed && pk === pack && pk.inflight < 6 && pk.next < pk.order.length) {
-        const i = pk.order[pk.next++];
-        pk.inflight++;
-        const im = new window.Image();
-        im.decoding = "async";
-        im.src = pathOf(pk.set, pk.size, i);
-        im.decode().then(
-          () => {
-            pk.inflight--;
-            if (disposed || pk !== pack) return;
-            pk.frames[i] = im;
-            drawn = -1;
-            draw();
-            pump(pk);
+    // distancia al fotograma que se ve, contando doble lo que queda detrás del scroll (lo de delante se necesita antes)
+    const dist = (pk: Pack, i: number) => {
+      const d = i - pk.want;
+      return d * pk.dir >= 0 ? Math.abs(d) : Math.abs(d) * 2;
+    };
+    // con ratón se decodifica todo; en táctil, solo dentro de la ventana (keep fotogramas alrededor del actual)
+    const reach = (pk: Pack) => (pk.keep >= pk.N ? Infinity : pk.keep * 0.66);
+    const evict = (pk: Pack) => {
+      while (pk.resident > pk.keep) {
+        let far = -1,
+          fd = -1;
+        for (let i = 1; i < pk.N; i++) {
+          if (pk.frames[i] && dist(pk, i) > fd) {
+            fd = dist(pk, i);
+            far = i;
+          }
+        }
+        if (far < 0) return;
+        release(pk.frames[far]);
+        pk.frames[far] = null;
+        pk.resident--;
+      }
+    };
+    const decodeMore = (pk: Pack) => {
+      while (!disposed && pk === pack && pk.decoding.size < (pk.keep >= pk.N ? 3 : 2)) {
+        let best = -1,
+          bd = reach(pk);
+        for (let i = 1; i < pk.N; i++) {
+          if (pk.blobs[i] && !pk.frames[i] && !pk.decoding.has(i) && dist(pk, i) < bd) {
+            bd = dist(pk, i);
+            best = i;
+          }
+        }
+        if (best < 0) return;
+        const i = best;
+        pk.decoding.set(i, true);
+        decodeBlob(pk.blobs[i]!).then(
+          (f) => {
+            pk.decoding.delete(i);
+            if (disposed || pk !== pack || pk.frames[i] || dist(pk, i) >= reach(pk)) {
+              release(f);
+            } else {
+              pk.frames[i] = f;
+              pk.resident++;
+              evict(pk);
+              drawn = -1;
+              draw();
+            }
+            decodeMore(pk);
           },
           () => {
-            pk.inflight--;
-            pump(pk);
+            pk.decoding.delete(i);
+            pk.blobs[i] = null;
+            decodeMore(pk);
           },
         );
       }
+    };
+    const pump = (pk: Pack) => {
+      while (!disposed && pk === pack && pk.inflight < pk.lanes && pk.next < pk.order.length) {
+        const i = pk.order[pk.next++];
+        pk.inflight++;
+        const done = () => {
+          pk.inflight--;
+          pump(pk);
+        };
+        if (i === 0) {
+          // la portada con <img>: es la que precarga Home (<link rel="preload" as="image">) y así no se baja dos veces
+          const im = new window.Image();
+          im.decoding = "async";
+          im.src = pathOf(pk.set, pk.size, 0);
+          im.decode().then(() => {
+            if (!disposed && pk === pack) {
+              pk.frames[0] = im;
+              drawn = -1;
+              draw();
+            }
+            done();
+          }, done);
+          continue;
+        }
+        fetch(pathOf(pk.set, pk.size, i))
+          .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+          .then(
+            (b) => {
+              if (!disposed && pk === pack) {
+                pk.blobs[i] = b;
+                decodeMore(pk);
+              }
+              done();
+            },
+            done,
+          );
+      }
+    };
+    const dropPack = (pk: Pack | null) => {
+      if (!pk) return;
+      pk.frames.forEach(release);
+      pk.frames.fill(null);
+      pk.blobs.fill(null);
+      pk.resident = 0;
     };
 
     // ── geometría ─────────────────────────────────────────────────────────────────────────────────────
@@ -183,6 +302,7 @@ export default function Hero() {
     const fit = () => {
       const want = choose();
       if (!pack || pack.set !== want.set || pack.size !== want.size || pack.hq !== want.hq) {
+        dropPack(pack);
         pack = makePack(want.set, want.size, want.hq);
         pump(pack);
       }
@@ -275,6 +395,11 @@ export default function Hero() {
       if (!pk) return;
       const ff = sm(p, 0.04, 0.84); // 0 cerrada, 1 abierta; se queda abierta hasta el final
       const want = Math.round(ff * (pk.N - 1));
+      if (want !== pk.want) {
+        pk.dir = want > pk.want ? 1 : -1;
+        pk.want = want;
+        if (pk.keep < pk.N) decodeMore(pk);
+      }
       const v = view(ff);
       // en reposo, el fotograma 4K si ya está; si no, se pide (tras 120 ms quieto, para no pedirlo mientras se scrollea)
       const hqImg = settled && pk.hq ? pk.hqImgs.get(want) : undefined;
@@ -292,7 +417,7 @@ export default function Hero() {
       const i = hqImg ? want : near(pk, want);
       if (i >= 0 && (frameReady || Math.abs(i - want) <= 2)) {
         const img = hqImg ?? pk.frames[i]!;
-        const r = img.naturalWidth / pk.FW; // 1 con los fotogramas del scroll, 1,5 con los 4K
+        const r = frameW(img) / pk.FW; // 1 con los fotogramas del scroll, 1,5 con los 4K
         const key =
           i * 10000 + Math.round(v.sx) + Math.round(v.sy) * 7 + Math.round(v.z * 1000) * 13 + Math.round(v.ox) * 31 + Math.round(v.oy) * 37 + (pk.plate ? 0.5 : 0) + (hqImg ? 0.25 : 0);
         if (key !== drawn) {
@@ -415,6 +540,7 @@ export default function Hero() {
     window.addEventListener("resize", onResize);
     return () => {
       disposed = true;
+      dropPack(pack);
       if (raf) cancelAnimationFrame(raf);
       clearTimeout(resizeT);
       clearTimeout(hqTimer);

@@ -40,6 +40,15 @@ const nextConfig: NextConfig = {
   pageExtensions: isPages ? ["tsx", "ts", "jsx", "js"] : ["vercel.ts", "tsx", "ts", "jsx", "js"],
   cacheComponents: !isPages,
   partialPrefetching: !isPages,
+  // fotogramas del hero: la URL lleva ?v=<stamp> y cambia cada vez que se regeneran, así que se pueden guardar un año
+  // (por defecto Vercel sirve public/ con max-age=0 y el móvil volvía a preguntar por cada uno en cada visita)
+  ...(isPages
+    ? {}
+    : {
+        headers: async () => [
+          { source: "/frames/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+        ],
+      }),
   // fotos de producto y recortes a calidad 90 y en AVIF cuando el navegador lo admite (con 75 se perdía detalle)
   images: { qualities: [75, 90], formats: ["image/avif", "image/webp"] },
   turbopack: {
