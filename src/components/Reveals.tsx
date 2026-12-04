@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isReady, onBoot } from "@/lib/boot";
 
 /**
  * Dispara cada [data-reveal] una sola vez cuando su borde superior pasa del 92 % del viewport.
@@ -62,9 +63,14 @@ export default function Reveals() {
   // Safari solo empieza a cargar las fotos loading="lazy" una pantalla antes de que lleguen, y en iPhone aparecían
   // tarde. Cuando se levanta la cortina (para no competir con el primer fotograma), cada foto empieza a cargarse
   // dos pantallas y media antes. Las que están ocultas (display: none) nunca intersecan y no se piden.
+  // En la portada, además, espera a que el hero tenga todos sus fotogramas (markReady("frames")) o a que el usuario
+  // llegue al final del hero: en la primera visita las fotos de abajo no le quitan ancho de banda a la animación.
+  // Mientras tanto, la carga lazy del navegador sigue funcionando igual.
   useEffect(() => {
     const html = document.documentElement;
     let io: IntersectionObserver | undefined;
+    let near: IntersectionObserver | undefined;
+    let offFrames = () => {};
     const start = () => {
       io = new IntersectionObserver(
         (entries) => {
@@ -78,19 +84,41 @@ export default function Reveals() {
       );
       document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => io!.observe(img));
     };
+    const go = () => {
+      const hero = document.querySelector(".hero");
+      if (!hero || isReady("frames")) return start();
+      let fired = false;
+      const once = () => {
+        if (fired) return;
+        fired = true;
+        offFrames();
+        near?.disconnect();
+        start();
+      };
+      offFrames = onBoot(() => {
+        if (isReady("frames")) once();
+      });
+      near = new IntersectionObserver(([e]) => e.isIntersecting && once(), { rootMargin: "50% 0px" });
+      near.observe(hero.nextElementSibling ?? hero);
+    };
+    const cleanup = () => {
+      io?.disconnect();
+      near?.disconnect();
+      offFrames();
+    };
     if (html.classList.contains("is-ready")) {
-      start();
-      return () => io?.disconnect();
+      go();
+      return cleanup;
     }
     const mo = new MutationObserver(() => {
       if (!html.classList.contains("is-ready")) return;
       mo.disconnect();
-      start();
+      go();
     });
     mo.observe(html, { attributes: true, attributeFilter: ["class"] });
     return () => {
       mo.disconnect();
-      io?.disconnect();
+      cleanup();
     };
   }, []);
 

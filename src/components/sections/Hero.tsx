@@ -108,6 +108,7 @@ export default function Hero() {
       fails: Uint8Array; // reintentos de cada fotograma
       inflight: number;
       lanes: number; // descargas a la vez
+      loaded: number; // fotogramas ya descargados (cuando llega a N, se avisa con markReady("frames"))
       EXT: number; // px de prolongación a la izquierda (0 si no hay)
       F: number; // px de fundido de la prolongación sobre el vídeo
       plate: HTMLImageElement | null;
@@ -139,7 +140,7 @@ export default function Hero() {
       const keep = touch ? Math.max(12, Math.floor(DECODED_BUDGET / (width * height * 4))) : count;
       const pk: Pack = {
         set, size, FW: width, FH: height, N: count, frames: Array(count).fill(null), blobs: Array(count).fill(null),
-        keep, resident: 0, decoding: new Map(), want: 0, dir: 1, req: new Uint8Array(count), fails: new Uint8Array(count), inflight: 0, lanes: touch ? 4 : 6,
+        keep, resident: 0, decoding: new Map(), want: 0, dir: 1, req: new Uint8Array(count), fails: new Uint8Array(count), inflight: 0, loaded: 0, lanes: touch ? 4 : 6,
         EXT: pl ? pl.ext * width : 0, F: pl ? pl.fade * width : 0, plate: null,
         hq, hqImgs: new Map(), hqLoading: new Map(),
       };
@@ -250,6 +251,15 @@ export default function Hero() {
       for (let k = pk.want - pk.dir; k >= 0 && k < pk.N; k -= pk.dir) if (!pk.req[k]) return k;
       return -1;
     };
+    // todos descargados: ya se pueden pedir los 4K de reposo y las fotos de más abajo (Reveals.tsx) sin quitarles
+    // ancho de banda a los fotogramas en la primera visita
+    const countLoaded = (pk: Pack) => {
+      if (++pk.loaded === pk.N) {
+        markReady("frames");
+        drawn = -1;
+        draw();
+      }
+    };
     const pump = (pk: Pack) => {
       while (!disposed && heroNear && pk === pack && pk.inflight < pk.lanes) {
         const i = nextToFetch(pk);
@@ -273,6 +283,7 @@ export default function Hero() {
           im.decode().then(() => {
             if (!disposed && pk === pack) {
               pk.frames[0] = im;
+              countLoaded(pk);
               draw();
               kick();
             }
@@ -289,6 +300,7 @@ export default function Hero() {
             (b) => {
               if (!disposed && pk === pack) {
                 pk.blobs[i] = b;
+                countLoaded(pk);
                 decodeMore(pk);
                 gateCheck(pk);
               }
@@ -447,12 +459,13 @@ export default function Hero() {
         if (pk.keep < pk.N) decodeMore(pk);
       }
       const v = view(ff);
-      // en reposo, el fotograma 4K si ya está; si no, se pide (tras 120 ms quieto, para no pedirlo mientras se scrollea)
+      // en reposo, el fotograma 4K si ya está; si no, se pide (tras 120 ms quieto, para no pedirlo mientras se scrollea,
+      // y solo cuando ya están todos los del scroll: en la primera visita les quitaría ancho de banda)
       const hqImg = settled && pk.hq ? pk.hqImgs.get(want) : undefined;
       if (hqImg) {
         pk.hqImgs.delete(want);
         pk.hqImgs.set(want, hqImg); // el último usado va al final (no se borra)
-      } else if (settled && pk.hq && hqPending !== want && !pk.hqLoading.has(want)) {
+      } else if (settled && pk.hq && pk.loaded === pk.N && hqPending !== want && !pk.hqLoading.has(want)) {
         hqPending = want;
         clearTimeout(hqTimer);
         hqTimer = window.setTimeout(() => {
