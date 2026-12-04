@@ -103,6 +103,7 @@ export default function Hero() {
       resident: number;
       decoding: Map<number, boolean>;
       want: number; // fotograma que se ve ahora
+      goal: number; // fotograma que pide el scroll (adonde va la animación)
       dir: number; // hacia dónde va el scroll: 1 abre, -1 cierra
       req: Uint8Array; // 1 = pedido (o ya descargado)
       fails: Uint8Array; // reintentos de cada fotograma
@@ -140,7 +141,7 @@ export default function Hero() {
       const keep = touch ? Math.max(12, Math.floor(DECODED_BUDGET / (width * height * 4))) : count;
       const pk: Pack = {
         set, size, FW: width, FH: height, N: count, frames: Array(count).fill(null), blobs: Array(count).fill(null),
-        keep, resident: 0, decoding: new Map(), want: 0, dir: 1, req: new Uint8Array(count), fails: new Uint8Array(count), inflight: 0, loaded: 0, lanes: touch ? 4 : 6,
+        keep, resident: 0, decoding: new Map(), want: 0, goal: 0, dir: 1, req: new Uint8Array(count), fails: new Uint8Array(count), inflight: 0, loaded: 0, lanes: touch ? 4 : 6,
         EXT: pl ? pl.ext * width : 0, F: pl ? pl.fade * width : 0, plate: null,
         hq, hqImgs: new Map(), hqLoading: new Map(),
       };
@@ -186,48 +187,74 @@ export default function Hero() {
       const d = i - pk.want;
       return d * pk.dir >= 0 ? Math.abs(d) : Math.abs(d) * 2;
     };
-    // con ratón se decodifica todo; en táctil, solo dentro de la ventana: keep fotogramas a partir del que se ve, dos
-    // tercios por delante (hacia donde va el scroll) y uno por detrás
-    const reach = (pk: Pack) => (pk.keep >= pk.N ? Infinity : pk.keep * 0.66);
-    const evict = (pk: Pack) => {
-      while (pk.resident > pk.keep) {
-        let far = -1,
-          fd = -1;
-        for (let i = 1; i < pk.N; i++) {
-          if (pk.frames[i] && dist(pk, i) > fd) {
-            fd = dist(pk, i);
-            far = i;
-          }
-        }
-        if (far < 0) return;
-        release(pk.frames[far]);
-        pk.frames[far] = null;
-        pk.resident--;
+    // En táctil no caben todos decodificados (tope de memoria), así que primero van los fotogramas que la animación va
+    // a enseñar de verdad en los próximos fotogramas de pantalla: persigue al scroll con un suavizado y, cuanto más
+    // lejos está, más fotogramas del vídeo avanza en cada uno de pantalla (con un scroll rápido se ve uno de cada
+    // varios). Se simula ese recorrido desde el progreso actual hasta el objetivo y esos fotogramas tienen prioridad
+    // por orden; con el hueco que quede, los de alrededor (por delante primero). Con ratón se decodifica todo.
+    const PLAN = 48;
+    const plan = (pk: Pack) => {
+      const m = new Map<number, number>();
+      const step = 1 - Math.exp(-16 / (isMobile ? 260 : 160));
+      let x = p;
+      m.set(frameAt(pk, x), 0);
+      for (let k = 1; k <= PLAN && Math.abs(target - x) > 1e-4; k++) {
+        x += (target - x) * step;
+        const i = frameAt(pk, x);
+        if (!m.has(i)) m.set(i, k);
       }
+      const g = frameAt(pk, target);
+      if (!m.has(g)) m.set(g, PLAN);
+      return m;
     };
     const decodeMore = (pk: Pack) => {
-      // 3 a la vez también en táctil (antes 2): con un scroll rápido la ventana se quedaba atrás
-      while (!disposed && pk === pack && pk.decoding.size < 3) {
+      if (disposed || pk !== pack) return;
+      const all = pk.keep >= pk.N;
+      const m = all ? null : plan(pk);
+      const pri = (i: number) => (m ? (m.get(i) ?? PLAN + dist(pk, i)) : dist(pk, i));
+      const shown = pk.want;
+      // 3 a la vez (antes 2 en táctil)
+      while (pk.decoding.size < 3) {
         let best = -1,
-          bd = reach(pk);
+          bp = Infinity;
         for (let i = 1; i < pk.N; i++) {
-          if (pk.blobs[i] && !pk.frames[i] && !pk.decoding.has(i) && dist(pk, i) < bd) {
-            bd = dist(pk, i);
-            best = i;
+          if (pk.blobs[i] && !pk.frames[i] && !pk.decoding.has(i)) {
+            const q = pri(i);
+            if (q < bp) {
+              bp = q;
+              best = i;
+            }
           }
         }
         if (best < 0) return;
+        if (!all && pk.resident + pk.decoding.size >= pk.keep) {
+          // ventana llena: solo si es más útil que el menos útil de los decodificados (que se suelta)
+          let worst = -1,
+            wp = -1;
+          for (let i = 1; i < pk.N; i++) {
+            if (pk.frames[i] && i !== shown) {
+              const q = pri(i);
+              if (q > wp) {
+                wp = q;
+                worst = i;
+              }
+            }
+          }
+          if (worst < 0 || wp <= bp) return;
+          release(pk.frames[worst]);
+          pk.frames[worst] = null;
+          pk.resident--;
+        }
         const i = best;
         pk.decoding.set(i, true);
         decodeBlob(pk.blobs[i]!).then(
           (f) => {
             pk.decoding.delete(i);
-            if (disposed || pk !== pack || pk.frames[i] || dist(pk, i) >= reach(pk)) {
+            if (disposed || pk !== pack || pk.frames[i] || (!all && pk.resident >= pk.keep)) {
               release(f);
             } else {
               pk.frames[i] = f;
               pk.resident++;
-              evict(pk);
               draw();
               kick();
             }
@@ -457,9 +484,10 @@ export default function Hero() {
       // descargas y decodificación van desde el fotograma que se ve hacia donde va el scroll
       const goal = frameAt(pk, target);
       const dir = goal > want ? 1 : goal < want ? -1 : pk.dir;
-      if (want !== pk.want || dir !== pk.dir) {
+      if (want !== pk.want || dir !== pk.dir || goal !== pk.goal) {
         pk.want = want;
         pk.dir = dir;
+        pk.goal = goal;
         if (pk.keep < pk.N) decodeMore(pk);
       }
       const v = view(ff);
