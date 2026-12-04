@@ -185,7 +185,8 @@ export default function Hero() {
       const d = i - pk.want;
       return d * pk.dir >= 0 ? Math.abs(d) : Math.abs(d) * 2;
     };
-    // con ratón se decodifica todo; en táctil, solo dentro de la ventana (keep fotogramas alrededor del actual)
+    // con ratón se decodifica todo; en táctil, solo dentro de la ventana: keep fotogramas a partir del que se ve, dos
+    // tercios por delante (hacia donde va el scroll) y uno por detrás
     const reach = (pk: Pack) => (pk.keep >= pk.N ? Infinity : pk.keep * 0.66);
     const evict = (pk: Pack) => {
       while (pk.resident > pk.keep) {
@@ -204,7 +205,8 @@ export default function Hero() {
       }
     };
     const decodeMore = (pk: Pack) => {
-      while (!disposed && pk === pack && pk.decoding.size < (pk.keep >= pk.N ? 3 : 2)) {
+      // 3 a la vez también en táctil (antes 2): con un scroll rápido la ventana se quedaba atrás
+      while (!disposed && pk === pack && pk.decoding.size < 3) {
         let best = -1,
           bd = reach(pk);
         for (let i = 1; i < pk.N; i++) {
