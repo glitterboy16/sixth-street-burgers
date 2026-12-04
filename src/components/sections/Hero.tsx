@@ -324,6 +324,7 @@ export default function Hero() {
     let secTop = 0,
       range = 1;
     let isMobile = window.innerWidth < 640;
+    const labelW: number[] = []; // ancho de cada etiqueta, medido al encajar (no en cada fotograma)
     const fit = () => {
       const want = choose();
       const fresh = !pack || pack.set !== want.set || pack.size !== want.size || pack.hq !== want.hq;
@@ -345,6 +346,9 @@ export default function Hero() {
       const r = sec.getBoundingClientRect();
       secTop = r.top + window.scrollY;
       range = Math.max(1, r.height - st.offsetHeight);
+      labels.current.forEach((el, k) => {
+        labelW[k] = el ? el.offsetWidth : 0;
+      });
       drawn = -1;
       // las descargas empiezan por el fotograma de la posición actual (al recargar a mitad de página, no por el 0)
       if (fresh && pack) {
@@ -527,8 +531,7 @@ export default function Hero() {
         const a = sm(ff, 0.72 + k * 0.04, 0.84 + k * 0.04);
         const x = ((l.right / 100) * pk.FW + pk.EXT - v.sx) * v.s + gap;
         const y = ((l.y / 100) * pk.FH - v.sy) * v.s;
-        const w = el.offsetWidth;
-        const xx = Math.min(x, CW - w - 10);
+        const xx = Math.min(x, CW - (labelW[k] ?? 0) - 10);
         el.style.opacity = String(a);
         el.style.transform = `translate3d(${xx + 16 * (1 - a)}px, ${y}px, 0) translateY(-50%)`;
       });
