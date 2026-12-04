@@ -930,23 +930,18 @@ html.js.is-booting .boot {
   border-radius: 2px;
   background: var(--border);
 }
+/* progreso real: Boot.tsx pone --boot-p (0 → 1) con lo que de verdad se ha cargado */
 .boot__bar span {
   display: block;
   height: 100%;
   background: var(--red);
   transform-origin: left;
-  transform: scaleX(0);
-  animation: boot-bar 2.6s var(--ease-out) forwards;
+  transform: scaleX(var(--boot-p, 0));
+  transition: transform 0.25s linear;
 }
 html.is-ready .boot__bar span {
-  animation: none;
   transform: scaleX(1);
   transition: transform 0.25s var(--ease-out);
-}
-@keyframes boot-bar {
-  to {
-    transform: scaleX(0.82);
-  }
 }
 /* la portada no empieza a entrar hasta que la cortina se levanta: así la escalera se ve entera */
 html.js.is-booting .hero__in {
@@ -964,7 +959,6 @@ html:not(.js) [data-reveal] {
     animation: none !important;
   }
   .boot__bar span {
-    animation: none;
-    transform: scaleX(0.6);
+    transition: none;
   }
 }

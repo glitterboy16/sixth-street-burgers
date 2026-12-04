@@ -8,3 +8,6 @@ export const Z_ABIERTA = 1.6;
 export const Z_MOVIL = 1.06;
 // Se usa el juego grande ("h") si el pequeño ("m") se vería ampliado más de esto con el zoom de partida
 export const AMPLIACION_MAX = 1.15;
+// Primer tramo de la animación: los fotogramas que la cortina de carga espera (descargados, y los primeros también
+// decodificados) antes de dejar hacer scroll. Home.tsx los empieza a pedir desde el <head>, a la vez que la página.
+export const TRAMO = 24;

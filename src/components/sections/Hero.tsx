@@ -5,9 +5,9 @@ import ANCHO from "@/data/hero-ancho.json";
 import ALTO from "@/data/hero-alto.json";
 import { site } from "@/data/site";
 import { useLang } from "@/i18n/LangContext";
-import { markReady } from "@/lib/boot";
+import { markReady, setBootProgress } from "@/lib/boot";
 import { clamp, navH, prefersReducedMotion, sm } from "@/lib/motion";
-import { AMPLIACION_MAX, Z_ABIERTA, Z_CERRADA, Z_MOVIL } from "./hero-zoom";
+import { AMPLIACION_MAX, TRAMO, Z_ABIERTA, Z_CERRADA, Z_MOVIL } from "./hero-zoom";
 import Corner from "@/components/kit/Corner";
 import TodayHours from "@/components/kit/TodayHours";
 
@@ -278,13 +278,17 @@ export default function Hero() {
           }, failed);
           continue;
         }
-        fetch(pathOf(pk.set, pk.size, i))
-          .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+        // los primeros ya los pidió el <head> (Home.tsx) si eligió el mismo juego de fotogramas
+        const pre = (window as unknown as { __heroPre?: { k: string; f: (Promise<Blob> | undefined)[] } }).__heroPre;
+        const early = pre && pre.k === `${pk.set.set}/${pk.size}/${pk.set.stamp}` ? pre.f[i] : undefined;
+        if (early) pre!.f[i] = undefined;
+        (early ?? fetch(pathOf(pk.set, pk.size, i)).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))))
           .then(
             (b) => {
               if (!disposed && pk === pack) {
                 pk.blobs[i] = b;
                 decodeMore(pk);
+                gateCheck(pk);
               }
               done();
             },
@@ -331,6 +335,7 @@ export default function Hero() {
       // las descargas empiezan por el fotograma de la posición actual (al recargar a mitad de página, no por el 0)
       if (fresh && pack) {
         pack.want = frameAt(pack, started ? p : rm ? 1 : progressNow());
+        gate = null;
         pump(pack);
       }
     };
@@ -399,6 +404,33 @@ export default function Hero() {
     const frameAt = (pk: Pack, pp: number) => Math.round(sm(pp, 0.04, 0.84) * (pk.N - 1));
     const progressOf = (pk: Pack, i: number) => 0.04 + 0.8 * (0.5 - Math.sin(Math.asin(1 - (2 * i) / (pk.N - 1)) / 3));
 
+    // ── cortina de carga ───────────────────────────────────────────────────────────────────────────────────
+    // No se deja hacer scroll hasta tener lo imprescindible: el primer tramo de la animación (TRAMO fotogramas desde
+    // la posición de entrada) descargado, sus primeros TRAMO_DEC decodificados y el fotograma de entrada pintado. La
+    // barra de la cortina muestra ese progreso real. Con caché es inmediato; con red lenta, Boot.tsx pone un tope.
+    const TRAMO_DEC = 6;
+    let gate: number[] | null = null;
+    let gateDone = false;
+    const gateCheck = (pk: Pack) => {
+      if (gateDone || pk !== pack) return;
+      if (!gate) {
+        gate = [];
+        for (let k = pk.want; k < pk.N && gate.length < (rm ? 1 : TRAMO); k++) gate.push(k);
+      }
+      let got = 0,
+        dec = 0;
+      const nd = Math.min(TRAMO_DEC, gate.length);
+      gate.forEach((k, j) => {
+        if (pk.blobs[k] || pk.frames[k]) got++;
+        if (j < nd && pk.frames[k]) dec++;
+      });
+      setBootProgress((got + dec) / (gate.length + nd));
+      if (got === gate.length && dec === nd && frameReady) {
+        gateDone = true;
+        markReady("frame");
+      }
+    };
+
     const draw = () => {
       const pk = pack;
       if (!pk) return;
@@ -462,11 +494,9 @@ export default function Hero() {
             if (pk.plate) ctx.drawImage(pk.plate, -v.sx * k, dy, (pk.EXT + pk.F) * k, pk.FH * k);
           }
         }
-        if (!frameReady) {
-          frameReady = true;
-          markReady("frame");
-        }
+        frameReady = true;
       }
+      gateCheck(pk);
 
       // etiquetas: punto a la derecha de su capa (en px de pantalla), texto dentro de la pantalla
       // en vertical (móvil) no hay etiquetas: se quedaban encima de la hamburguesa; se ve sola con «HECHA AL MOMENTO»
