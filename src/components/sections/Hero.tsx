@@ -236,6 +236,7 @@ export default function Hero() {
               pk.resident++;
               evict(pk);
               draw();
+              kick();
             }
             decodeMore(pk);
           },
@@ -266,6 +267,7 @@ export default function Hero() {
             if (!disposed && pk === pack) {
               pk.frames[0] = im;
               draw();
+              kick();
             }
             done();
           }, done);
@@ -382,22 +384,22 @@ export default function Hero() {
     let raf = 0;
     let last = 0;
 
-    const near = (pk: Pack, i: number) => {
-      for (let d = 0; d < pk.N; d++) {
-        if (pk.frames[i - d]) return i - d;
-        if (pk.frames[i + d]) return i + d;
-      }
-      return -1;
-    };
+    // fotograma que corresponde a un progreso (0 = cerrada … N-1 = abierta) y, al revés, el progreso en el que se ve
+    // justo el fotograma i (inversa exacta de la smoothstep de sm())
+    const frameAt = (pk: Pack, pp: number) => Math.round(sm(pp, 0.04, 0.84) * (pk.N - 1));
+    const progressOf = (pk: Pack, i: number) => 0.04 + 0.8 * (0.5 - Math.sin(Math.asin(1 - (2 * i) / (pk.N - 1)) / 3));
 
     const draw = () => {
       const pk = pack;
       if (!pk) return;
       const ff = sm(p, 0.04, 0.84); // 0 cerrada, 1 abierta; se queda abierta hasta el final
       const want = Math.round(ff * (pk.N - 1));
-      if (want !== pk.want) {
-        pk.dir = want > pk.want ? 1 : -1;
+      // descargas y decodificación van desde el fotograma que se ve hacia donde va el scroll
+      const goal = frameAt(pk, target);
+      const dir = goal > want ? 1 : goal < want ? -1 : pk.dir;
+      if (want !== pk.want || dir !== pk.dir) {
         pk.want = want;
+        pk.dir = dir;
         if (pk.keep < pk.N) decodeMore(pk);
       }
       const v = view(ff);
@@ -414,9 +416,11 @@ export default function Hero() {
           if (settled && pack === pk) loadHQ(pk, want);
         }, 120);
       }
-      const i = hqImg ? want : near(pk, want);
-      if (i >= 0 && (frameReady || Math.abs(i - want) <= 2)) {
-        const img = hqImg ?? pk.frames[i]!;
+      // Solo se pinta el fotograma exacto de p: tick() nunca deja avanzar p hasta un fotograma que no esté listo. Si aún
+      // no está (al cargar o justo después de cambiar de juego), el lienzo conserva lo último que se pintó.
+      const i = want;
+      const img = hqImg ?? pk.frames[i];
+      if (img) {
         const r = frameW(img) / pk.FW; // 1 con los fotogramas del scroll, 1,5 con los 4K
         const key =
           i * 10000 + Math.round(v.sx) + Math.round(v.sy) * 7 + Math.round(v.z * 1000) * 13 + Math.round(v.ox) * 31 + Math.round(v.oy) * 37 + (pk.plate ? 0.5 : 0) + (hqImg ? 0.25 : 0);
@@ -487,20 +491,45 @@ export default function Hero() {
       }
     };
 
+    // Hasta dónde puede avanzar la animación en este paso: hasta el fotograma que pide el scroll si ya está listo; si
+    // no, hasta el último listo que haya entre el actual y ese (nunca hacia atrás ni más allá). Si no hay ninguno, se
+    // queda en el último fotograma bueno: en la primera visita, en vez de saltar al que haya, espera al siguiente.
+    const reachable = (pk: Pack, from: number, to: number) => {
+      const a = frameAt(pk, from),
+        b = frameAt(pk, to);
+      if (a === b || pk.frames[b]) return to;
+      const s = b > a ? 1 : -1;
+      for (let k = b - s; k !== a; k -= s) if (pk.frames[k]) return progressOf(pk, k);
+      return from;
+    };
+    let waiting = false; // parada esperando un fotograma: se reanuda con kick() en cuanto llega
+    const kick = () => {
+      if (!waiting || raf) return;
+      waiting = false;
+      raf = requestAnimationFrame(tick);
+    };
     const tick = (now: number) => {
       raf = 0;
       const dt = last ? Math.min(64, now - last) : 16;
       last = now;
       const d = target - p;
-      if (Math.abs(d) < 0.0002) {
+      // "scrub" suavizado: la animación persigue al scroll con retardo (260 ms móvil, 160 ms escritorio)
+      let pn = Math.abs(d) < 0.0002 ? target : p + d * (1 - Math.exp(-dt / (isMobile ? 260 : 160)));
+      if (pack) pn = reachable(pack, p, pn);
+      if (pn === p && Math.abs(d) >= 0.0002) {
+        last = 0;
+        waiting = true;
+        draw();
+        return;
+      }
+      p = pn;
+      if (Math.abs(target - p) < 0.0002) {
         p = target;
         last = 0;
         settled = true;
         draw();
         return;
       }
-      // "scrub" suavizado: la animación persigue al scroll con retardo (260 ms móvil, 160 ms escritorio)
-      p += d * (1 - Math.exp(-dt / (isMobile ? 260 : 160)));
       draw();
       raf = requestAnimationFrame(tick);
     };
