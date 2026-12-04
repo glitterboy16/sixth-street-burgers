@@ -104,8 +104,8 @@ export default function Hero() {
       decoding: Map<number, boolean>;
       want: number; // fotograma que se ve ahora
       dir: number; // hacia dónde va el scroll: 1 abre, -1 cierra
-      order: number[];
-      next: number;
+      req: Uint8Array; // 1 = pedido (o ya descargado)
+      fails: Uint8Array; // reintentos de cada fotograma
       inflight: number;
       lanes: number; // descargas a la vez
       EXT: number; // px de prolongación a la izquierda (0 si no hay)
@@ -116,6 +116,7 @@ export default function Hero() {
       hqLoading: Map<number, boolean>; // true = cargando, false = falló (no se vuelve a pedir)
     };
     let pack: Pack | null = null;
+    let started = false; // ya se fijó el progreso inicial (antes de eso, fit() lo calcula del scroll)
     const choose = (): { set: Set; size: SizeKey; hq: SizeKey | null } => {
       // misma regla que el CSS (@media (max-aspect-ratio: 1/1)): proporción de la ventana, no del escenario
       const set = window.innerWidth > window.innerHeight ? SETS.ancho : SETS.alto;
@@ -133,23 +134,12 @@ export default function Hero() {
     };
     const makePack = (set: Set, size: SizeKey, hq: SizeKey | null): Pack => {
       const { width, height, count } = sizeOf(set, size)!;
-      const order: number[] = [];
-      const seen = new Set<number>();
-      const push = (i: number) => {
-        if (i >= 0 && i < count && !seen.has(i)) {
-          seen.add(i);
-          order.push(i);
-        }
-      };
-      push(0);
-      push(count - 1);
-      for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += step) push(i);
       const pl = plateOf(set);
       const touch = window.matchMedia("(pointer: coarse)").matches;
       const keep = touch ? Math.max(12, Math.floor(DECODED_BUDGET / (width * height * 4))) : count;
       const pk: Pack = {
         set, size, FW: width, FH: height, N: count, frames: Array(count).fill(null), blobs: Array(count).fill(null),
-        keep, resident: 0, decoding: new Map(), want: 0, dir: 1, order, next: 0, inflight: 0, lanes: touch ? 4 : 6,
+        keep, resident: 0, decoding: new Map(), want: 0, dir: 1, req: new Uint8Array(count), fails: new Uint8Array(count), inflight: 0, lanes: touch ? 4 : 6,
         EXT: pl ? pl.ext * width : 0, F: pl ? pl.fade * width : 0, plate: null,
         hq, hqImgs: new Map(), hqLoading: new Map(),
       };
@@ -250,13 +240,28 @@ export default function Hero() {
     };
     // con el hero a más de una pantalla, las descargas se paran: no le quitan ancho de banda a las fotos de abajo
     let heroNear = true;
+    // Orden de descarga = orden de reproducción: desde el fotograma que se ve hacia donde va el scroll, varios a la vez
+    // (lanes), y después los del otro lado. Antes se pedían de grueso a fino (0, el último, uno de cada 16, de cada 8…)
+    // y en la primera visita el scroll solo encontraba fotogramas sueltos y saltaba de 8 en 8.
+    const nextToFetch = (pk: Pack) => {
+      for (let k = pk.want; k >= 0 && k < pk.N; k += pk.dir) if (!pk.req[k]) return k;
+      for (let k = pk.want - pk.dir; k >= 0 && k < pk.N; k -= pk.dir) if (!pk.req[k]) return k;
+      return -1;
+    };
     const pump = (pk: Pack) => {
-      while (!disposed && heroNear && pk === pack && pk.inflight < pk.lanes && pk.next < pk.order.length) {
-        const i = pk.order[pk.next++];
+      while (!disposed && heroNear && pk === pack && pk.inflight < pk.lanes) {
+        const i = nextToFetch(pk);
+        if (i < 0) return;
+        pk.req[i] = 1;
         pk.inflight++;
         const done = () => {
           pk.inflight--;
           pump(pk);
+        };
+        // si falla (red), se vuelve a pedir hasta dos veces
+        const failed = () => {
+          if (pk.fails[i]++ < 2) pk.req[i] = 0;
+          done();
         };
         if (i === 0) {
           // la portada con <img>: es la que precarga Home (<link rel="preload" as="image">) y así no se baja dos veces
@@ -270,7 +275,7 @@ export default function Hero() {
               kick();
             }
             done();
-          }, done);
+          }, failed);
           continue;
         }
         fetch(pathOf(pk.set, pk.size, i))
@@ -283,7 +288,7 @@ export default function Hero() {
               }
               done();
             },
-            done,
+            failed,
           );
       }
     };
@@ -303,10 +308,10 @@ export default function Hero() {
     let isMobile = window.innerWidth < 640;
     const fit = () => {
       const want = choose();
-      if (!pack || pack.set !== want.set || pack.size !== want.size || pack.hq !== want.hq) {
+      const fresh = !pack || pack.set !== want.set || pack.size !== want.size || pack.hq !== want.hq;
+      if (fresh) {
         dropPack(pack);
         pack = makePack(want.set, want.size, want.hq);
-        pump(pack);
       }
       CW = st.clientWidth;
       CH = st.clientHeight;
@@ -323,6 +328,11 @@ export default function Hero() {
       secTop = r.top + window.scrollY;
       range = Math.max(1, r.height - st.offsetHeight);
       drawn = -1;
+      // las descargas empiezan por el fotograma de la posición actual (al recargar a mitad de página, no por el 0)
+      if (fresh && pack) {
+        pack.want = frameAt(pack, started ? p : rm ? 1 : progressNow());
+        pump(pack);
+      }
     };
 
     // Ventana de recorte "cover" con la hamburguesa en zona segura. Devuelve, en px del fotograma, la esquina y el
@@ -572,6 +582,7 @@ export default function Hero() {
     });
     target = rm ? 1 : progressNow();
     p = target;
+    started = true;
     draw();
     if (!rm) window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", onResize);
