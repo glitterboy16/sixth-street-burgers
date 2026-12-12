@@ -5,7 +5,7 @@ const es = {
   meta: {
     title: "Sixth Street Burgers — Smash burgers en Lanzarote",
     description: "Smash burgers a la plancha. Un diner americano de noche, en Puerto del Carmen, Lanzarote.",
-    ogAlt: "Sixth Street Burger Club: Muerde fuerte. Smash burger doble con cheddar, lechuga y tomate.",
+    ogAlt: "Sixth Street Burgers: Muerde fuerte. Smash burger doble con cheddar, lechuga y tomate.",
     menuTitle: "La carta — Sixth Street Burgers",
     menuDescription: "Hamburguesas, carnes a la brasa en horno Josper, entrantes, ensaladas, postres, cócteles y cervezas.",
   },

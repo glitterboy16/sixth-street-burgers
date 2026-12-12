@@ -1339,6 +1339,15 @@
 .footer__grid a:hover {
   color: var(--red-text);
 }
+/* Instagram: icono y usuario en la misma línea */
+.footer__grid .footer__ig {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer__ig svg {
+  flex: none;
+}
 .footer__bar {
   display: flex;
   justify-content: space-between;

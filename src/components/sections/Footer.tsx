@@ -41,12 +41,28 @@ export default async function Footer({ lang }: { lang: Lang }) {
           <a href={menuHref(lang)}>
             {t.footer.fullMenu} <span className="arr" aria-hidden="true">→</span>
           </a>
-          {local.instagram.url && (
-            <a href={local.instagram.url} target="_blank" rel="noopener">
+        </div>
+        {/* Instagram con su columna y su icono (antes era un enlace suelto bajo "Carta" y no se veía). El usuario y
+            el enlace los edita el cliente en el modo admin; sin enlace, la columna no existe. */}
+        {local.instagram.url && (
+          <div>
+            <h3>{t.footer.instagram}</h3>
+            <a
+              href={local.instagram.url}
+              target="_blank"
+              rel="noopener"
+              className="footer__ig"
+              aria-label={`${t.footer.instagram}: ${local.instagram.handle}`}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <path d="M17.5 6.5h.01" />
+              </svg>
               {local.instagram.handle} <span className="arr" aria-hidden="true">↗</span>
             </a>
-          )}
-        </div>
+          </div>
+        )}
         <div>
           <h3>{t.footer.legal}</h3>
           <a href="#">{t.footer.legalNotice}</a>

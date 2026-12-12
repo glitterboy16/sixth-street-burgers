@@ -4,7 +4,7 @@ const en: Dict = {
   meta: {
     title: "Sixth Street Burgers — Smash burgers in Lanzarote",
     description: "Griddle-smashed burgers. An American diner by night in Puerto del Carmen, Lanzarote.",
-    ogAlt: "Sixth Street Burger Club: Bite hard. Double smash burger with cheddar, lettuce and tomato.",
+    ogAlt: "Sixth Street Burgers: Bite hard. Double smash burger with cheddar, lettuce and tomato.",
     menuTitle: "The menu — Sixth Street Burgers",
     menuDescription: "Burgers, charcoal-grilled steaks from a Josper oven, starters, salads, desserts, cocktails and beers.",
   },

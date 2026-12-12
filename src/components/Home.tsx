@@ -47,7 +47,7 @@ export default async function Home({ lang }: { lang: Lang }) {
     "@type": "Restaurant",
     name: local.name,
     url,
-    image: `${SITE_URL}${BASE}/images/og-v4.jpg`,
+    image: `${SITE_URL}${BASE}/images/og-v5.jpg`,
     description: t.meta.description,
     servesCuisine: ["Smash burgers", "American"],
     priceRange: "€€",

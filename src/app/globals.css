@@ -370,7 +370,7 @@ svg {
    placa negra y tubos naranjas; de día (tema claro) placa amarilla con letras rojas mate, como el rombo WELCOME:
    es pintura, no luz, y no parpadea.
    Dos formas: en móvil, dos filas (BURGERS espaciado debajo, 45 px de alto); en escritorio, una línea con BURGERS
-   recogido bajo «ixth» (60 px a 1440; se encoge con la ventana para que quepan los enlaces). */
+   recogido bajo «ixth» (52 px desde 1280; se encoge con la ventana para que quepan los enlaces). */
 .plate {
   /* alto del rótulo: 45 px desde 386 px de ancho; por debajo encoge para que quepan los tres botones (a 320 px, 28) */
   --sign-h: clamp(26px, 24.816vw - 51.5px, 45px);
@@ -431,13 +431,17 @@ svg {
     neon-light-c 9s linear infinite,
     neon-ignite-c 0.8s linear backwards;
 }
-/* La forma en una línea entra cuando cabe junto al menú en los cinco idiomas: 50 px a 1024 y los 60 desde 1280.
+/* La forma en una línea entra cuando cabe junto al menú en los cinco idiomas: 44 px a 1024 y los 52 desde 1280.
    Entre 900 y 1023 sigue la de dos filas, que es más estrecha. */
 @media (min-width: 1024px) {
+  /* Más recogida y más a la izquierda (Angel, 2026-12-12: a 60 px de alto la placa medía 322 px y se veía
+     estirada y metida hacia el centro). El rótulo baja a 52 px (placa de 277 × 68) y la placa sale 20 px hacia el
+     borde: así las letras, no el marco, quedan a plomo con el margen de la página. */
   .plate {
-    --sign-h: clamp(50px, 3.906vw + 10px, 60px);
+    --sign-h: clamp(44px, 3.125vw + 12px, 52px);
     --sign-glow: calc(var(--sign-h) / 6);
-    padding: calc(var(--sign-h) * 7 / 60) calc(var(--sign-h) * 18 / 60); /* 7px 18px a tamaño completo */
+    padding: calc(var(--sign-h) * 7 / 52) calc(var(--sign-h) * 14 / 52); /* 7px 14px a tamaño completo */
+    margin-left: calc(var(--gutter) * -0.3125); /* −20 px con el margen completo de 64 */
     border-radius: 8px;
   }
   .sign--filas {
