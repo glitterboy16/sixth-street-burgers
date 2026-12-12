@@ -19,25 +19,27 @@ const readTheme = (): Theme => (document.documentElement.dataset.theme === "ligh
 
 const paths = (ds: readonly string[]) => ds.map((d, i) => <path key={i} d={d} />);
 
+const BOX = `0 0 ${SIGN.w} ${SIGN.h}`;
+const RATIO = { "--sign-r": SIGN.w / SIGN.h } as CSSProperties;
+
 /**
  * El rótulo del logo como letrero de neón: tres capas del mismo dibujo. Debajo, el tubo apagado (todas las letras);
  * encima, la luz de «Sixth Street» (fija) y la de BURGERS (la que parpadea). De día el tubo se pinta de rojo mate y
  * las luces no existen. Los trazados se dibujan una vez (<defs>) y cada capa los referencia.
  */
-function Sign({ form }: { form: "linea" | "filas" }) {
-  const box = `0 0 ${SIGN.w} ${SIGN[form].h}`;
+function Sign() {
   const a = <use href="#sign-a" />;
-  const b = <use href={`#sign-b-${form}`} />;
+  const b = <use href="#sign-b" />;
   return (
-    <span className={`sign sign--${form}`} style={{ "--sign-r": SIGN.w / SIGN[form].h } as CSSProperties}>
-      <svg className="sign__tube" viewBox={box}>
+    <span className="sign" style={RATIO}>
+      <svg className="sign__tube" viewBox={BOX}>
         {a}
         {b}
       </svg>
-      <svg className="sign__lit plate__a" viewBox={box}>
+      <svg className="sign__lit plate__a" viewBox={BOX}>
         {a}
       </svg>
-      <svg className="sign__lit plate__b" viewBox={box}>
+      <svg className="sign__lit plate__b" viewBox={BOX}>
         {b}
       </svg>
     </span>
@@ -93,15 +95,15 @@ export default function Nav({ page }: { page: Page }) {
 
   return (
     <header className="nav">
-      {/* La placa lleva las letras del logo oficial: en una línea desde 1024 px y en dos filas por debajo (el CSS
-          enseña una u otra). El nombre accesible va en aria-label; los SVG son decorativos. */}
+      {/* La placa lleva las letras del logo oficial, en una línea con BURGERS bajo «ixth», igual en todas las
+          pantallas (el CSS solo cambia el tamaño). El nombre accesible va en aria-label; los SVG son decorativos. */}
       <a
         ref={logo}
         href={homeHref(lang, "#top")}
         className="plate"
         aria-label={t.common.logoAria}
         onAnimationEnd={(e) => {
-          // termina cuando acaba de prender BURGERS, que es el que más tarda (se mira el de la forma visible)
+          // termina cuando acaba de prender BURGERS, que es el que más tarda
           if (e.animationName === "neon-ignite-c" && (e.target as Element).classList.contains("plate__b"))
             e.currentTarget.classList.remove("is-igniting");
         }}
@@ -110,12 +112,10 @@ export default function Nav({ page }: { page: Page }) {
           <svg className="sign__defs" width="0" height="0">
             <defs>
               <g id="sign-a">{paths(SIGN.a)}</g>
-              <g id="sign-b-linea">{paths(SIGN.linea.b)}</g>
-              <g id="sign-b-filas">{paths(SIGN.filas.b)}</g>
+              <g id="sign-b">{paths(SIGN.b)}</g>
             </defs>
           </svg>
-          <Sign form="filas" />
-          <Sign form="linea" />
+          <Sign />
         </span>
       </a>
 
