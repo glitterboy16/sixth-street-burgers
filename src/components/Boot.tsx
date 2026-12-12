@@ -6,7 +6,7 @@ import { isReady, markReady, onBoot, onBootProgress } from "@/lib/boot";
 // Cortina de carga: tapa la página con la insignia oficial encendiéndose hasta que lo que se ve arriba está listo
 // de verdad (fuentes cargadas e hidratación hecha; en la portada, además, el primer tramo de la animación de la
 // hamburguesa descargado y decodificado, ver Hero.tsx). Entonces se levanta y la portada entra con su escalera.
-// La insignia (children: BootBadge, pintada en el servidor) se destapa en cobre al ritmo de la barra, que muestra con su
+// La insignia (children: BootBadge, pintada en el servidor) se destapa con los colores del letrero de la nav al ritmo de la barra, que muestra con su
 // porcentaje el progreso real de lo que se espera. Dura al menos MIN ms para que no sea un parpadeo y nunca
 // más de MAX desde que empezó la navegación: con una red muy lenta la página se enseña igual (y la animación espera
 // sus fotogramas sin saltar). Sin JavaScript no existe (html sin .js); el script del <head> tiene su propio tope.
@@ -60,7 +60,7 @@ export default function Boot({ waitFrame = false, children }: { waitFrame?: bool
 
   return (
     <div ref={ref} className="boot" aria-hidden="true">
-      {/* la insignia oficial: apagada debajo y en cobre encima, destapándose con el progreso */}
+      {/* la insignia oficial: sin cargar debajo y cargada encima, destapándose con el progreso */}
       <div className="boot__logo">{children}</div>
       <div className="boot__meter">
         <div className="boot__bar">

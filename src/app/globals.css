@@ -926,9 +926,20 @@ svg {
   place-content: center;
   justify-items: center;
   gap: 32px;
-  /* la insignia apagada: placa casi negra y letras como tubos sin luz (el mismo --tube del letrero de la nav) */
-  --boot-off: #1f1712;
-  --boot-off-ink: #6b4424;
+  /* La insignia lleva la paleta del letrero de la nav (Angel, 2026-12-12: «que comparta todo la misma paleta de
+     colores, hasta las pantallas de carga»). De noche, placa negra y letras como tubos: apagados (el --tube de la
+     nav) mientras carga y encendidos al destaparse. De día, placa amarilla y letras rojas mate; sin cargar, la
+     insignia está sin pintar. */
+  --boot-w: min(300px, 64vw);
+  --boot-ghost: var(--plate); /* placa sin cargar */
+  --boot-ghost-edge: #2a2622;
+  --boot-tube: #6b4424; /* letras sin cargar */
+  --boot-plate: var(--plate); /* placa cargada */
+  --boot-edge: #2a2622;
+  --boot-ink: var(--bulb); /* letras cargadas, y la barra */
+  --boot-glow: drop-shadow(0 0 calc(var(--boot-w) / 30) rgba(255, 138, 30, 0.8));
+  /* núcleo claro del tubo de la barra, como el de la barra de scroll */
+  --boot-core: linear-gradient(180deg, transparent 15%, rgb(255 241 191 / 0.6) 50%, transparent 85%);
   background: var(--bg);
   opacity: 0;
   visibility: hidden;
@@ -942,16 +953,22 @@ html.js.is-booting .boot {
   transition: none;
 }
 :root[data-theme="light"] .boot {
-  --boot-off: #e7dece;
-  --boot-off-ink: #f6f1e7;
+  --boot-ghost: #e7dece;
+  --boot-ghost-edge: #e7dece;
+  --boot-tube: #f6f1e7;
+  --boot-plate: var(--cheese);
+  --boot-edge: #d99a00;
+  --boot-ink: var(--badge-red);
+  --boot-glow: none;
+  --boot-core: none;
 }
-/* La insignia oficial (BootBadge.tsx), dos capas en el mismo sitio: apagada y, encima, la de verdad en cobre.
-   Progreso real: Boot.tsx pone --boot-p (0 → 1) en .boot con lo que de verdad se ha cargado; la capa de cobre se
+/* La insignia oficial (BootBadge.tsx), dos capas en el mismo sitio: sin cargar y, encima, la cargada.
+   Progreso real: Boot.tsx pone --boot-p (0 → 1) en .boot con lo que de verdad se ha cargado; la capa cargada se
    destapa de izquierda a derecha con ese valor y la barra de debajo avanza a la vez. Al acabar la insignia queda
-   entera, tal cual es, y da un paso al frente mientras la cortina se va. */
+   entera y da un paso al frente mientras la cortina se va. */
 .boot__logo {
   position: relative;
-  width: min(300px, 64vw);
+  width: var(--boot-w);
   aspect-ratio: 1318 / 1097;
   transition: transform 0.5s var(--ease-out);
 }
@@ -961,19 +978,35 @@ html.js.is-booting .boot {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible; /* el canto de la placa y el resplandor salen un poco del dibujo */
 }
-.boot__off-s {
-  fill: var(--boot-off);
+/* el canto son 5 unidades del dibujo: 1 px con la insignia a 300 px de ancho, como el borde de la placa de la nav */
+.boot__ghost {
+  fill: var(--boot-ghost);
+  stroke: var(--boot-ghost-edge);
+  stroke-width: 5;
 }
-.boot__off-t {
-  fill: var(--boot-off-ink);
+.boot__tube {
+  fill: var(--boot-tube);
 }
+.boot__plate {
+  fill: var(--boot-plate);
+  stroke: var(--boot-edge);
+  stroke-width: 5;
+}
+.boot__lit {
+  fill: var(--boot-ink);
+  filter: var(--boot-glow);
+}
+/* el recorte deja 24 px de aire arriba, abajo y a la izquierda para no cortar el resplandor */
 .boot__on {
-  clip-path: inset(0 calc((1 - var(--boot-p, 0)) * 100%) 0 0);
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-24px calc((1 - var(--boot-p, 0)) * 100%) -24px -24px);
   transition: clip-path 0.25s linear;
 }
 html.is-ready .boot__on {
-  clip-path: inset(0);
+  clip-path: inset(-24px);
   transition: clip-path 0.25s var(--ease-out);
 }
 html.is-ready .boot__logo {
@@ -1001,7 +1034,8 @@ html.is-ready .boot__logo {
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, #964f20, #c17948);
+  background-color: var(--boot-ink);
+  background-image: var(--boot-core);
   transform: translateX(calc((var(--boot-p, 0) - 1) * 100%));
   transition: transform 0.25s linear;
 }
