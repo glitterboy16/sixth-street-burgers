@@ -3,6 +3,7 @@ import Nav from "@/components/sections/Nav";
 import Footer from "@/components/sections/Footer";
 import Reveals from "@/components/Reveals";
 import Boot from "@/components/Boot";
+import BootBadge from "@/components/BootBadge";
 import Corner from "@/components/kit/Corner";
 import Line from "@/components/kit/Line";
 import Checker from "@/components/kit/Checker";
@@ -72,7 +73,9 @@ export default async function MenuPage({ lang }: { lang: Lang }) {
       <a href="#contenido" className="skip">
         {t.common.skip}
       </a>
-      <Boot />
+      <Boot>
+        <BootBadge />
+      </Boot>
       <Nav page="/carta/" />
       <main id="contenido" tabIndex={-1} className="menu">
         <section className="sec sec--themed menu__hero" aria-labelledby="carta-title">

@@ -364,82 +364,97 @@ svg {
   display: none;
 }
 
-/* Placa del logo: letrero de neón con dos tubos, SIXTH STREET y BURGER CLUB. Cada línea es el tubo apagado (el
-   texto) con su luz encima (::after con el mismo texto, data-t): lo que parpadea es solo la luz, así que cuando
-   falla se ven las letras apagadas, nunca desaparecen. De noche (tema oscuro) placa negra y tubos naranjas; de día
-   (tema claro) placa amarilla con letras rojas mate, como el rombo WELCOME: es pintura, no luz, y no parpadea. */
+/* Placa del logo: letrero de neón con las letras del logo oficial («Sixth Street» y BURGERS; trazados en
+   src/lib/sign.ts). Tres capas del mismo dibujo: el tubo apagado y, encima, sus dos luces. Lo que parpadea es solo
+   la luz de BURGERS, así que cuando falla se ven las letras apagadas, nunca desaparecen. De noche (tema oscuro)
+   placa negra y tubos naranjas; de día (tema claro) placa amarilla con letras rojas mate, como el rombo WELCOME:
+   es pintura, no luz, y no parpadea.
+   Dos formas: en móvil, dos filas (BURGERS espaciado debajo, 45 px de alto); en escritorio, una línea con BURGERS
+   recogido bajo «ixth» (60 px a 1440; se encoge con la ventana para que quepan los enlaces). */
 .plate {
-  --a: 26px; /* cuerpo de SIXTH STREET; BURGER CLUB va al 64 % */
+  /* alto del rótulo: 45 px desde 386 px de ancho; por debajo encoge para que quepan los tres botones (a 320 px, 28) */
+  --sign-h: clamp(26px, 24.816vw - 51.5px, 45px);
+  --sign-glow: calc(var(--sign-h) * 8 / 45);
   --tube: #6b4424; /* tubo apagado */
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
   flex: none;
-  padding: 7px 14px;
+  padding: calc(var(--sign-h) * 7 / 45) calc(var(--sign-h) * 14 / 45); /* 7px 14px a tamaño completo */
   background: var(--plate);
   border: 1px solid #2a2622;
   border-radius: 6px;
-  line-height: 1;
   transition: background-color 0.35s, border-color 0.35s;
 }
-.plate span {
-  position: relative;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--tube);
-  transition: color 0.35s;
+.plate__art {
+  display: block;
 }
-.plate span::after {
-  content: attr(data-t);
+.sign__defs {
   position: absolute;
-  inset: 0;
-  color: var(--bulb);
-  text-shadow: 0 0 10px rgba(255, 138, 30, 0.8);
+}
+/* el ancho sale del alto y de la proporción de cada forma (--sign-r, que pone Nav.tsx desde sign.ts) */
+.sign {
+  position: relative;
+  display: block;
+  width: calc(var(--sign-h) * var(--sign-r));
+  height: var(--sign-h);
+}
+.sign--linea {
+  display: none;
+}
+.sign__tube,
+.sign__lit {
+  width: 100%;
+  height: 100%;
+}
+.sign__tube {
+  fill: var(--tube);
+  transition: fill 0.35s;
+}
+.sign__lit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  fill: var(--bulb);
+  filter: drop-shadow(0 0 var(--sign-glow) rgba(255, 138, 30, 0.8));
   pointer-events: none;
 }
-.plate__a {
-  font-size: var(--a);
-  letter-spacing: 0.06em;
-  margin-right: -0.06em;
-}
-/* BURGER CLUB espaciado hasta ocupar el mismo ancho que SIXTH STREET; el margen negativo quita el espacio que
-   deja el letter-spacing detrás de la última letra */
 .plate__b {
-  font-size: calc(var(--a) * 0.64);
-  letter-spacing: 0.375em; /* medido con Anton: (ancho de SIXTH STREET − ancho de BURGER CLUB sin espaciar) / 10 */
-  margin-right: -0.375em;
-}
-.plate__b::after {
-  text-shadow: 0 0 8px rgba(255, 138, 30, 0.8);
   animation: neon-light-c 9s linear infinite;
 }
-/* al pasar a modo oscuro el letrero se enciende: SIXTH STREET prende enseguida y BURGER CLUB chisporrotea más */
-.plate.is-igniting .plate__a::after {
+/* al pasar a modo oscuro el letrero se enciende: «Sixth Street» prende enseguida y BURGERS chisporrotea más */
+.plate.is-igniting .plate__a {
   animation: neon-ignite-c 0.5s linear backwards;
 }
-.plate.is-igniting .plate__b::after {
+.plate.is-igniting .plate__b {
   animation:
     neon-light-c 9s linear infinite,
     neon-ignite-c 0.8s linear backwards;
 }
-@media (min-width: 900px) {
+/* La forma en una línea entra cuando cabe junto al menú en los cinco idiomas: 50 px a 1024 y los 60 desde 1280.
+   Entre 900 y 1023 sigue la de dos filas, que es más estrecha. */
+@media (min-width: 1024px) {
   .plate {
-    --a: clamp(28px, 1.1vw + 18px, 34px);
-    gap: 5px;
-    padding: 7px 18px;
+    --sign-h: clamp(50px, 3.906vw + 10px, 60px);
+    --sign-glow: calc(var(--sign-h) / 6);
+    padding: calc(var(--sign-h) * 7 / 60) calc(var(--sign-h) * 18 / 60); /* 7px 18px a tamaño completo */
     border-radius: 8px;
+  }
+  .sign--filas {
+    display: none;
+  }
+  .sign--linea {
+    display: block;
   }
 }
 :root[data-theme="light"] .plate {
   background: var(--cheese);
   border-color: #d99a00;
 }
-:root[data-theme="light"] .plate span {
-  color: var(--badge-red);
+:root[data-theme="light"] .sign__tube {
+  fill: var(--badge-red);
 }
-:root[data-theme="light"] .plate span::after {
+:root[data-theme="light"] .sign__lit {
   display: none;
 }
 
@@ -709,9 +724,9 @@ svg {
   .marquee,
   .arrow--wiggle,
   .hero__cue span,
-  .plate__b::after,
-  .plate.is-igniting .plate__a::after,
-  .plate.is-igniting .plate__b::after {
+  .plate__b,
+  .plate.is-igniting .plate__a,
+  .plate.is-igniting .plate__b {
     animation: none;
   }
 }
@@ -906,7 +921,10 @@ svg {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 28px;
+  gap: 32px;
+  /* la insignia apagada: placa casi negra y letras como tubos sin luz (el mismo --tube del letrero de la nav) */
+  --boot-off: #1f1712;
+  --boot-off-ink: #6b4424;
   background: var(--bg);
   opacity: 0;
   visibility: hidden;
@@ -919,29 +937,77 @@ html.js.is-booting .boot {
   visibility: visible;
   transition: none;
 }
-.boot__plate {
-  --a: clamp(30px, 7vw, 56px);
-  pointer-events: none;
+:root[data-theme="light"] .boot {
+  --boot-off: #e7dece;
+  --boot-off-ink: #f6f1e7;
+}
+/* La insignia oficial (BootBadge.tsx), dos capas en el mismo sitio: apagada y, encima, la de verdad en cobre.
+   Progreso real: Boot.tsx pone --boot-p (0 → 1) en .boot con lo que de verdad se ha cargado; la capa de cobre se
+   destapa de izquierda a derecha con ese valor y la barra de debajo avanza a la vez. Al acabar la insignia queda
+   entera, tal cual es, y da un paso al frente mientras la cortina se va. */
+.boot__logo {
+  position: relative;
+  width: min(300px, 64vw);
+  aspect-ratio: 1318 / 1097;
+  transition: transform 0.5s var(--ease-out);
+}
+.boot__logo svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.boot__off-s {
+  fill: var(--boot-off);
+}
+.boot__off-t {
+  fill: var(--boot-off-ink);
+}
+.boot__on {
+  clip-path: inset(0 calc((1 - var(--boot-p, 0)) * 100%) 0 0);
+  transition: clip-path 0.25s linear;
+}
+html.is-ready .boot__on {
+  clip-path: inset(0);
+  transition: clip-path 0.25s var(--ease-out);
+}
+html.is-ready .boot__logo {
+  transform: scale(1.03);
+}
+/* barra y porcentaje; la columna vacía de la izquierda mide lo mismo que el número para que la barra quede centrada */
+.boot__meter {
+  display: grid;
+  grid-template-columns: 5ch auto 5ch;
+  align-items: center;
+  column-gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
 }
 .boot__bar {
-  width: min(220px, 48vw);
-  height: 2px;
+  grid-column: 2;
+  width: min(220px, 46vw);
+  height: 6px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--border);
 }
-/* progreso real: Boot.tsx pone --boot-p (0 → 1) con lo que de verdad se ha cargado */
 .boot__bar span {
   display: block;
   height: 100%;
-  background: var(--red);
-  transform-origin: left;
-  transform: scaleX(var(--boot-p, 0));
+  border-radius: 3px;
+  background: linear-gradient(90deg, #964f20, #c17948);
+  transform: translateX(calc((var(--boot-p, 0) - 1) * 100%));
   transition: transform 0.25s linear;
 }
 html.is-ready .boot__bar span {
-  transform: scaleX(1);
+  transform: translateX(0);
   transition: transform 0.25s var(--ease-out);
+}
+.boot__pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 /* la portada no empieza a entrar hasta que la cortina se levanta: así la escalera se ve entera */
 html.js.is-booting .hero__in {
@@ -954,11 +1020,17 @@ html:not(.js) [data-reveal] {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .boot__plate .plate__a::after,
-  .boot__plate .plate__b::after {
-    animation: none !important;
-  }
-  .boot__bar span {
+  /* sin movimiento: la insignia y la barra saltan a su sitio y la cortina se va solo con su fundido */
+  .boot__on,
+  .boot__bar span,
+  html.is-ready .boot__on,
+  html.is-ready .boot__bar span {
     transition: none;
+  }
+  .boot__logo {
+    transition: none;
+  }
+  html.is-ready .boot__logo {
+    transform: none;
   }
 }

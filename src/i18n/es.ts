@@ -12,7 +12,7 @@ const es = {
   common: {
     tagline: "Muerde fuerte. Vive más.",
     skip: "Saltar al contenido",
-    logoAria: "Sixth Street Burger Club, volver arriba",
+    logoAria: "Sixth Street Burgers, volver arriba",
     sections: "Secciones",
     orderNow: "Pedir ahora",
     toLight: "Cambiar a modo claro",

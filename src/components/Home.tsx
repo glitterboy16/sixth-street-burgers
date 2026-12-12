@@ -16,6 +16,7 @@ import MapSection from "@/components/sections/MapSection";
 import Footer from "@/components/sections/Footer";
 import Reveals from "@/components/Reveals";
 import Boot from "@/components/Boot";
+import BootBadge from "@/components/BootBadge";
 import HERO_ANCHO from "@/data/hero-ancho.json";
 import HERO_ALTO from "@/data/hero-alto.json";
 import { AMPLIACION_MAX, TRAMO, Z_CERRADA, Z_MOVIL } from "@/components/sections/hero-zoom";
@@ -77,7 +78,9 @@ export default async function Home({ lang }: { lang: Lang }) {
       <a href="#contenido" className="skip">
         {t.common.skip}
       </a>
-      <Boot waitFrame />
+      <Boot waitFrame>
+        <BootBadge />
+      </Boot>
       <Nav page="/" />
       <main id="contenido" tabIndex={-1}>
         <Hero />

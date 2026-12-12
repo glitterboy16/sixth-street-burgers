@@ -11,7 +11,7 @@ const fr: Dict = {
   common: {
     tagline: "Mords fort. Vis plus.",
     skip: "Aller au contenu",
-    logoAria: "Sixth Street Burger Club, retour en haut",
+    logoAria: "Sixth Street Burgers, retour en haut",
     sections: "Sections",
     orderNow: "Commander",
     toLight: "Passer en mode clair",

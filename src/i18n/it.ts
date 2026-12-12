@@ -11,7 +11,7 @@ const it: Dict = {
   common: {
     tagline: "Mordi forte. Vivi di più.",
     skip: "Vai al contenuto",
-    logoAria: "Sixth Street Burger Club, torna su",
+    logoAria: "Sixth Street Burgers, torna su",
     sections: "Sezioni",
     orderNow: "Ordina ora",
     toLight: "Passa alla modalità chiara",

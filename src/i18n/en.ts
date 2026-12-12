@@ -11,7 +11,7 @@ const en: Dict = {
   common: {
     tagline: "Bite hard. Live more.",
     skip: "Skip to content",
-    logoAria: "Sixth Street Burger Club, back to top",
+    logoAria: "Sixth Street Burgers, back to top",
     sections: "Sections",
     orderNow: "Order now",
     toLight: "Switch to light mode",

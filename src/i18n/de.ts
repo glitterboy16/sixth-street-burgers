@@ -11,7 +11,7 @@ const de: Dict = {
   common: {
     tagline: "Beiß kräftig zu. Lebe mehr.",
     skip: "Zum Inhalt springen",
-    logoAria: "Sixth Street Burger Club, nach oben",
+    logoAria: "Sixth Street Burgers, nach oben",
     sections: "Abschnitte",
     orderNow: "Jetzt bestellen",
     toLight: "Zum hellen Modus wechseln",

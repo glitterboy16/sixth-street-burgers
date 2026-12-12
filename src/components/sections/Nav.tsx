@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { homeHref, menuHref } from "@/i18n/config";
 import { useLang } from "@/i18n/LangContext";
 import LangSwitch from "@/components/kit/LangSwitch";
+import { SIGN } from "@/lib/sign";
 
 type Theme = "dark" | "light";
 type Page = "/" | "/carta/";
@@ -15,6 +16,33 @@ const subscribeTheme = (cb: () => void) => {
   return () => mo.disconnect();
 };
 const readTheme = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+const paths = (ds: readonly string[]) => ds.map((d, i) => <path key={i} d={d} />);
+
+/**
+ * El rótulo del logo como letrero de neón: tres capas del mismo dibujo. Debajo, el tubo apagado (todas las letras);
+ * encima, la luz de «Sixth Street» (fija) y la de BURGERS (la que parpadea). De día el tubo se pinta de rojo mate y
+ * las luces no existen. Los trazados se dibujan una vez (<defs>) y cada capa los referencia.
+ */
+function Sign({ form }: { form: "linea" | "filas" }) {
+  const box = `0 0 ${SIGN.w} ${SIGN[form].h}`;
+  const a = <use href="#sign-a" />;
+  const b = <use href={`#sign-b-${form}`} />;
+  return (
+    <span className={`sign sign--${form}`} style={{ "--sign-r": SIGN.w / SIGN[form].h } as CSSProperties}>
+      <svg className="sign__tube" viewBox={box}>
+        {a}
+        {b}
+      </svg>
+      <svg className="sign__lit plate__a" viewBox={box}>
+        {a}
+      </svg>
+      <svg className="sign__lit plate__b" viewBox={box}>
+        {b}
+      </svg>
+    </span>
+  );
+}
 
 export default function Nav({ page }: { page: Page }) {
   const { lang, t } = useLang();
@@ -65,23 +93,29 @@ export default function Nav({ page }: { page: Page }) {
 
   return (
     <header className="nav">
-      {/* Cada línea es un tubo de neón: el texto es el tubo (se ve apagado) y ::after (data-t) es su luz,
-          que es lo único que parpadea. */}
+      {/* La placa lleva las letras del logo oficial: en una línea desde 1024 px y en dos filas por debajo (el CSS
+          enseña una u otra). El nombre accesible va en aria-label; los SVG son decorativos. */}
       <a
         ref={logo}
         href={homeHref(lang, "#top")}
         className="plate"
         aria-label={t.common.logoAria}
         onAnimationEnd={(e) => {
-          if (e.animationName === "neon-ignite" && (e.target as HTMLElement).classList.contains("plate__b"))
+          // termina cuando acaba de prender BURGERS, que es el que más tarda (se mira el de la forma visible)
+          if (e.animationName === "neon-ignite-c" && (e.target as Element).classList.contains("plate__b"))
             e.currentTarget.classList.remove("is-igniting");
         }}
       >
-        <span className="plate__a" data-t="SIXTH STREET">
-          SIXTH STREET
-        </span>
-        <span className="plate__b" data-t="BURGER CLUB">
-          BURGER CLUB
+        <span className="plate__art" aria-hidden="true">
+          <svg className="sign__defs" width="0" height="0">
+            <defs>
+              <g id="sign-a">{paths(SIGN.a)}</g>
+              <g id="sign-b-linea">{paths(SIGN.linea.b)}</g>
+              <g id="sign-b-filas">{paths(SIGN.filas.b)}</g>
+            </defs>
+          </svg>
+          <Sign form="filas" />
+          <Sign form="linea" />
         </span>
       </a>
 
